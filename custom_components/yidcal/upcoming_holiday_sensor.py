@@ -84,7 +84,7 @@ class UpcomingHolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Base of all boolean flags (False), pruned to the current mode
         self._all_flags_template: Dict[str, bool] = {name: False for name in self._allowed_names()}
         # Rule option the flag specs need (יום כיפור קטן scope), as the holiday sensor reads it
-        self._ykk_every_month: bool = bool(getattr(HolidaySensor(hass, candle_offset, havdalah_offset), "_ykk_every_month", False))
+        self._ykk_scope: str = getattr(HolidaySensor(hass, candle_offset, havdalah_offset), "_ykk_scope", "elul")
         self._geo = None
         self._day_cache: Dict[dt.date, set] = {}
 
@@ -367,7 +367,7 @@ class UpcomingHolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         on = set(he.evaluate_flag_specs(
             now=moment, tz=moment.tzinfo, geo=self._geo, diaspora=self._diaspora,
             candle_offset=self._candle_offset, havdalah_offset=self._havdalah_offset,
-            options={"every_month": self._ykk_every_month},
+            options={"ykk_scope": self._ykk_scope},
         ))
         return on | {agg for agg, members in he.FLAG_AGGREGATES.items() if on.intersection(members)}
 
@@ -375,7 +375,7 @@ class UpcomingHolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         """Flags whose spec day is `day` (aggregates included, before pruning to the mode)."""
         flags = self._day_cache.get(day)
         if flags is None:
-            options = {"every_month": self._ykk_every_month}
+            options = {"ykk_scope": self._ykk_scope}
             flags = set()
             for name, (rule, _shape) in he.FLAG_SPECS.items():
                 option = he.FLAG_RULE_OPTIONS.get(name)

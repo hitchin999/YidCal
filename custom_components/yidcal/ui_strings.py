@@ -101,7 +101,7 @@ LABELS = {
     "lbl_slichos_label_rollover": {"yi": "ווען זאל זיך די סליחות טאג טוישן", "he": "מתי מתחלף יום הסליחות", "en": "When should the Selichos label roll over"},
     "lbl_kiddush_levana_start": {"yi": "ווען הייבט זיך אן קידוש לבנה - ג' אדער ז' שלימים", "he": "מתי מתחיל זמן קידוש לבנה - ג' או ז' שלמים", "en": "When does Kiddush Levana begin - 3 (Gimmel) or 7 (Zayin) Shleimim"},
     "lbl_yom_kippur_katan_scope": {"yi": "יום כיפור קטן - וועלכע ערב ראש חודש", "he": "יום כיפור קטן - איזה ערב ראש חודש", "en": "Yom Kippur Katan - which Erev Rosh Chodesh"},
-    "dsc_yom_kippur_katan_scope": {"yi": "די פלאג גייט אן ביי עלות השחר און אויס ביי צאת הכוכבים. ווערט נישט געזאגט ערב ראש חודש תשרי אדער כט ניסן.", "he": "הדגל נדלק בעלות השחר וכבה בצאת הכוכבים. אינו נאמר בערב ראש חודש תשרי או בכ\"ט ניסן.", "en": "The flag turns on at alos and off at tzeis. Not said on Erev Rosh Chodesh Tishrei or 29 Nisan."},
+    "dsc_yom_kippur_katan_scope": {"yi": "דער יום כיפור קטן אטריביוט ביים יום טוב סענסאר גייט אן ביי עלות השחר און אויס ביי צאת הכוכבים. מען זאגט עס קיינמאל נישט ערב ראש חודש תשרי, כט ניסן, אדער ערב ראש חודש טבת (חנוכה).", "he": "המאפיין יום כיפור קטן בחיישן החגים נדלק בעלות השחר וכבה בצאת הכוכבים. לעולם אינו נאמר בערב ראש חודש תשרי, בכ\"ט ניסן, או בערב ראש חודש טבת (חנוכה).", "en": "The Yom Kippur Katan attribute on the Holiday sensor turns on at alos and off at tzeis. Never said on Erev Rosh Chodesh Tishrei, 29 Nisan, or Erev Rosh Chodesh Teves (Chanukah)."},
     "lbl_upcoming_lookahead_days": {"yi": "Upcoming Holiday Sensor וויפיל טעג פאראויס זאל קוקן די", "he": "כמה ימים קדימה יחפש חיישן 'החג הקרוב' (Upcoming Holiday Sensor)", "en": "Days to look ahead in the Upcoming Holiday sensor"},
     "lbl_enable_zmanim_lookup": {"yi": "צולייגען די זמנים Lookup & service call sensors", "he": "הוספת חיישן Zmanim Lookup ושירות yidcal.check_zmanim", "en": "Create the Zmanim Lookup sensor and yidcal.check_zmanim service"},
     "lbl_enable_luach_pdf": {"yi": "צולייגען די לוח PDF סערוויס", "he": "הוספת שירות יצירת לוח (PDF)", "en": "Create the Generate Luach (PDF) service"},
@@ -242,6 +242,7 @@ SELECTORS: dict[str, list[tuple[str, dict[str, str]]]] = {
     "yom_kippur_katan_scope": [
         ("elul", {"yi": "נאר ערב ראש חודש אלול", "he": "רק ערב ראש חודש אלול", "en": "Only Erev Rosh Chodesh Elul"}),
         ("all",  {"yi": "יעדע ערב ראש חודש וואס מען זאגט עס", "he": "כל ערב ראש חודש שאומרים אותו", "en": "Every Erev Rosh Chodesh it is said"}),
+        ("all_but_cheshvan", {"yi": "יעדע ערב ראש חודש וואס מען זאגט עס, אחוץ חשון", "he": "כל ערב ראש חודש שאומרים אותו, חוץ מחשון", "en": "Every Erev Rosh Chodesh it is said, except Cheshvan"}),
     ],
 
     # ---- NEEDS-YI-HE --------------------------------------------------

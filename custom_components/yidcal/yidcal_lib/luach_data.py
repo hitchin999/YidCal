@@ -2866,10 +2866,8 @@ def _unused_is_yom_kippur_katan(d: date_cls) -> bool:
             lead-in) — printed KY luach OMITS YKK on כט ניסן,
             confirmed by Yoel.
 
-    Open / flagged for Yoel's spot-check against the full printed
-    luach: the classic exclusion of Erev-RC Teves (29 Kislev, during
-    Chanukah — also no tachanun) is NOT yet special-cased here. See
-    the WeeklyData.open_notes entry emitted by build_weekly_data.
+    Superseded: the live rule is ``he.is_yom_kippur_katan`` (which
+    also skips Erev-RC Teves / Chanukah since v0.9.1).
     """
     rc1 = None
     for delta in (1, 2, 3, 4):
@@ -4327,10 +4325,9 @@ def build_weekly_data(
     if any(r.dom_sublabel_he == "יום כפור קטן" for r in days):
         open_notes.append(
             "יום כפור קטן printed every Erev-RC (decision: match the "
-            "print). The classic exclusions of Erev-RC Cheshvan "
-            "(29 תשרי) and Erev-RC Teves (29 כסלו / Chanukah) are NOT "
-            "special-cased — verify those two weeks against the "
-            "printed luach."
+            "print). Erev-RC Teves (Chanukah) is skipped; Erev-RC "
+            "Cheshvan (29 תשרי) is NOT special-cased — verify that "
+            "week against the printed luach."
         )
     # Tishrei fast coverage: צום גדליה IS now printed on the KY
     # card (ג׳/ד׳ תשרי) per Yoel. עשרה בטבת / תענית אסתר are also

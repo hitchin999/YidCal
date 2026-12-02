@@ -414,11 +414,10 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         self._flag_windows: dict[str, tuple[datetime.datetime, datetime.datetime]] = {}
         cfg = hass.data.get(DOMAIN, {}).get("config", {})
         self._diaspora = cfg.get("diaspora", True)
-        # יום כיפור קטן: Erev RC Elul only (historical behaviour) or every
-        # Erev RC it is said. Read once - changing it reloads the entry.
-        self._ykk_every_month = (
-            cfg.get("yom_kippur_katan_scope", "elul") == "all"
-        )
+        # יום כיפור קטן: Erev RC Elul only (historical behaviour), every
+        # Erev RC it is said, or all but Cheshvan (he.ykk_in_scope).
+        # Read once - changing it reloads the entry.
+        self._ykk_scope = cfg.get("yom_kippur_katan_scope", "elul")
 
         # Hebrew names
         set_language("he")
@@ -612,7 +611,7 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         for _name, _window in he.evaluate_flag_specs(
             now=now, tz=tz, geo=self._geo, diaspora=self._diaspora,
             candle_offset=self._candle_offset, havdalah_offset=self._havdalah_offset,
-            options={"every_month": self._ykk_every_month},
+            options={"ykk_scope": self._ykk_scope},
         ).items():
             attrs[_name] = True
             _flag_windows[_name] = _window

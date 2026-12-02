@@ -93,7 +93,7 @@ class FlagWindows:
         settings = (
             geo.latitude, geo.longitude, getattr(geo, "elevation", 0), tzname,
             sim._candle_offset, sim._havdalah_offset, sim._diaspora,
-            bool(getattr(sim, "_ykk_every_month", False)),
+            getattr(sim, "_ykk_scope", "elul"),
         )
         if settings != self._settings:
             self._settings = settings
@@ -106,9 +106,9 @@ class FlagWindows:
         key = (name, day)
         if key not in self._days:
             rule, shape = he.FLAG_SPECS[name]
-            _lat, _lon, _elev, _tzname, candle, havdalah, diaspora, every_month = self._settings
+            _lat, _lon, _elev, _tzname, candle, havdalah, diaspora, ykk_scope = self._settings
             option = he.FLAG_RULE_OPTIONS.get(name)
-            kwargs = {option: every_month} if option == "every_month" else {}
+            kwargs = {option: ykk_scope} if option == "ykk_scope" else {}
             window = None
             if rule(day, diaspora, **kwargs):
                 shape_name = shape(day, diaspora) if callable(shape) else shape

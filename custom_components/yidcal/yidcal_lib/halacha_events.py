@@ -825,10 +825,12 @@ def is_yom_kippur_katan(d: date_cls) -> bool:
             all-no-tachanun month (Pesach prep / Pesach / sefirah
             lead-in) - printed KY luach OMITS YKK on כט ניסן,
             confirmed by Yoel.
+          – Erev Rosh Chodesh Teves (29 Kislev, or the Thursday it is
+            pulled back to): always inside Chanukah, no tachanun and
+            no fasting, and it is NOT moved to before Chanukah.
+            Confirmed by Yoel (v0.9.1).
 
-    Erev-RC Cheshvan (29 תשרי) and Erev-RC Teves (29 כסלו, Chanukah)
-    are deliberately NOT special-cased: Yoel checked the generated
-    weekly sheets against the printed luach and they match as-is.
+    Erev-RC Cheshvan (29 תשרי) is NOT special-cased.
 
     Lives here, rather than in ``luach_data``, because both the printed
     luach and ``sensor.yidcal_holiday``'s יום כיפור קטן flag read it -
@@ -859,8 +861,10 @@ def is_yom_kippur_katan(d: date_cls) -> bool:
     # all-no-tachanun month, so the minhag skips YKK there - matches
     # the printed KY luach. The 29th's own Hebrew month is the
     # unambiguous identifier of the ending month (pyluach Nisan=1).
+    # Exclude Erev Rosh Chodesh Teves (= 29 Kislev): it always falls
+    # in Chanukah, so there is no YKK that month (pyluach Kislev=9).
     try:
-        if PHebrewDate.from_pydate(nominal_erev).month == 1:
+        if PHebrewDate.from_pydate(nominal_erev).month in (1, 9):
             return False
     except Exception:
         pass
@@ -2081,16 +2085,31 @@ FLAG_SPECS: dict[str, tuple] = {
     "ערב תשעה באב שחל בשבת": (lambda d, diaspora: d.weekday() == 5 and _month_day(d) == (5, 9), "chatzos_shkia"),
     "תשעה באב":         (lambda d, diaspora: d == _tisha_bav_fast_day(d), "shkia_havdalah"),
     "תשעה באב נדחה":    (lambda d, diaspora: d == _tisha_bav_fast_day(d) and _month_day(d) == (5, 10), "shkia_havdalah"),
-    # scope option: every Erev Rosh Chodesh, or only Erev RC Elul (always in Av)
-    "יום כיפור קטן":    (lambda d, diaspora, every_month: is_yom_kippur_katan(d)
-                         and (every_month or _month_day(d)[0] == 5), "alos_havdalah"),
+    # scope option: only Erev RC Elul (always in Av), every Erev Rosh Chodesh,
+    # or every one except Erev RC Cheshvan (always in Tishrei)
+    "יום כיפור קטן":    (lambda d, diaspora, ykk_scope="elul": is_yom_kippur_katan(d)
+                         and ykk_in_scope(d, ykk_scope), "alos_havdalah"),
 }
 
 # Rules that also need a config option get it as this keyword argument; the
 # sensor supplies the value.
 FLAG_RULE_OPTIONS: dict[str, str] = {
-    "יום כיפור קטן": "every_month",
+    "יום כיפור קטן": "ykk_scope",
 }
+
+
+def ykk_in_scope(d: date_cls, scope: str) -> bool:
+    """Whether a Yom Kippur Katan day ``d`` is covered by the sensor's
+    ``yom_kippur_katan_scope`` option: ``elul`` (Erev RC Elul only),
+    ``all`` (every Erev RC it is said) or ``all_but_cheshvan`` (every one
+    except Erev RC Cheshvan - a machlokes haminhagim). The YKK day itself
+    is always in the ending month: Av for Elul, Tishrei for Cheshvan."""
+    month = _month_day(d)[0]
+    if scope == "all":
+        return True
+    if scope == "all_but_cheshvan":
+        return month != 7
+    return month == 5
 
 _DAY = timedelta(days=1)
 FLAG_SPECS.update({
@@ -2176,7 +2195,7 @@ def evaluate_flag_specs(*, now, tz, geo, diaspora: bool, candle_offset: int, hav
     for name in (FLAG_SPECS if names is None else names):
         rule, shape = FLAG_SPECS[name]
         option = FLAG_RULE_OPTIONS.get(name)
-        kwargs = {option: options.get(option, False)} if option else {}
+        kwargs = {option: options[option]} if option in options else {}
         for offset in (-1, 0, 1):
             day = now.date() + timedelta(days=offset)
             if not rule(day, diaspora, **kwargs):
