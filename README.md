@@ -409,7 +409,7 @@ a timed block rather than an all-day one.
 
 * **Kiddush Levunah** (`binary_sensor.yidcal_kiddush_levana`)
   **ON** continuously from the configured start — **ג' שלימים** (3 complete days after the molad) or **ז' שלימים** (7 complete days, the default) — until **סוף זמן קידוש לבנה** (half the molad interval after the molad, שיטת הרמ״א). Pick the start in **Options**; both opinions are always exposed as attributes regardless of which one drives the state.
-  *Boolean attributes:* `Gimmel_Shleimim`, `Zayin_Shleimim` (`"true"`/`"false"` — each turns true at its own start and false at the same sof zman)
+  *Boolean attributes:* `Gimmel_Shleimim`, `Zayin_Shleimim` (`"true"`/`"false"` — each turns true at its own start and false at the same sof zman), `Rosh_Chodesh_Till_Zayin_Shleimim` (`"true"` from tzeis when Rosh Chodesh starts until ז' שלימים — the stretch before the ז' שלימים window opens)
   *Window attributes:* `Window_Start` / `Window_End` (the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next window) — the start follows the ג׳/ז׳ שלימים setting
 
 * **Sof Zman Kiddush Levunah** (`sensor.yidcal_sof_zman_kiddush_levana`)

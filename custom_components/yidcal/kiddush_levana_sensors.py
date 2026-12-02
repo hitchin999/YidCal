@@ -55,6 +55,7 @@ from .const import DOMAIN
 from .device import YidCalSpecialDevice
 from .zman_sensors import get_geo
 from .config_flow import (
+    DEFAULT_HAVDALAH_OFFSET,
     CONF_KIDDUSH_LEVANA_START,
     DEFAULT_KIDDUSH_LEVANA_START,
     CONF_PARSHA_METZORA_DISPLAY,
@@ -67,10 +68,12 @@ from .yidcal_lib.zman_compute import (
     _molad_announcement_naive,
     _molad_clock_local_dst,
     dawn_for_date,
+    flag_window,
     gimmel_shleimim_local,
     sof_zman_kiddush_levana_rama_local,
     zayin_shleimim_local,
 )
+from .yidcal_lib.halacha_events import rosh_chodesh_civil_days
 from .yidcal_lib.luach_data import (
     # Same private-in-package reuse: the harness-verified weekly-luach
     # anchor formatters (Table-3 12/12, KY booklet 5/5), here via the
@@ -115,6 +118,9 @@ class _KiddushLevanaBase(YidCalSpecialDevice):
         )
         self._start_opinion: str = cfg.get(
             CONF_KIDDUSH_LEVANA_START, DEFAULT_KIDDUSH_LEVANA_START
+        )
+        self._havdalah_offset: int = cfg.get(
+            "havdalah_offset", DEFAULT_HAVDALAH_OFFSET
         )
 
         self._geo = None
@@ -267,6 +273,15 @@ class KiddushLevanaSensor(_KiddushLevanaBase, BinarySensorEntity):
         sof = cyc["sof"]
         self._attr_is_on = start <= now_local < sof
 
+        # Rosh Chodesh of this cycle's month starts at tzeis of Erev RC -
+        # the same edge the ראש חודש flag turns on at.
+        rc1 = rosh_chodesh_civil_days(cyc["hy"], cyc["hm"])[0]
+        rc_start, _ = flag_window(
+            geo=self._geo, tz=self._tz, day=rc1,
+            shape=(("tzeis", -1), ("tzeis", -1)),
+            candle_offset=0, havdalah_offset=self._havdalah_offset,
+        )
+
         # Current-or-next window: this cycle's, or — between sof zman and
         # the Alos rollover, when the tracked cycle is still the old one —
         # the next month's.
@@ -291,6 +306,11 @@ class KiddushLevanaSensor(_KiddushLevanaBase, BinarySensorEntity):
             ),
             "Zayin_Shleimim": (
                 "true" if cyc["zayin"] <= now_local < sof else "false"
+            ),
+            # Tzeis when Rosh Chodesh starts → ז׳ שלימים (before the
+            # ז׳ שלימים opinion's window opens).
+            "Rosh_Chodesh_Till_Zayin_Shleimim": (
+                "true" if rc_start <= now_local < cyc["zayin"] else "false"
             ),
             # Standard window attributes (as in Nine Days); the start
             # follows the ג׳ / ז׳ שלימים setting, like the ON state.
