@@ -241,6 +241,16 @@ a timed block rather than an all-day one.
 ## Key daily sensors
 
 * **Molad** (`sensor.yidcal_molad` → `friendly` attribute) Full human-friendly Molad string in Yiddish
+
+  *Boolean attributes (real `true`/`false`):* `Is_Shabbos_Mevorchim` (Shabbos Mevorchim, candle-lighting → havdalah), `Is_Upcoming_Shabbos_Mevorchim` (the coming Shabbos is Mevorchim), and `Is_Shabbos_Mevorchim_Till_Rosh_Chodesh` — **ON from chatzos Friday before Shabbos Mevorchim until tzeis when Rosh Chodesh starts** (no window before Rosh Chodesh Tishrei, which isn't benched). In an automation:
+
+  ```yaml
+  conditions:
+    - condition: state
+      entity_id: sensor.yidcal_molad
+      attribute: Is_Shabbos_Mevorchim_Till_Rosh_Chodesh
+      state: true
+  ```
 * **Full Display Sensor** (`sensor.yidcal_full_display`) displays it all in one (e.g פרייטאג פרשת קרח ~ ב׳ ד׳ראש חודש תמוז)
 
   *Attributes:* every piece that goes into the state is **also published on its own**, so a dashboard can reorder or restyle the pieces individually instead of parsing one concatenated string. Each attribute carries the sensor's own decision about whether that piece is showing right now — a template never has to re-derive a timing gate. Every key is always present (empty string when that piece isn't showing), so `state_attr()` never returns `None`.

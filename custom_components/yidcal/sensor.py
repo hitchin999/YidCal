@@ -16,6 +16,7 @@ from .yidcal_lib.zman_compute import (
     sunset_for_date,
     plag_hamincha_gra_for_date,
     nightfall_for_date,
+    flag_window,
 )
 
 # Fixed Jerusalem location for molad time-of-day labels (same coords the
@@ -40,6 +41,7 @@ from pyluach.hebrewcal import HebrewDate as PHebrewDate
 from .yidcal_lib.helper import YidCalHelper, MoladDetails
 from .yidcal_lib import molad_text as MT
 from .yidcal_lib.halacha_events import classify_molad_tod
+from .yidcal_lib import halacha_events as he
 from .yidcal_lib.sfirah_helper import SfirahHelper
 from .sfirah_sensor import SefirahCounter, SefirahCounterMiddos, SefirahCounterShort
 from .special_shabbos_sensor import SpecialShabbosSensor
@@ -543,6 +545,25 @@ class MoladSensor(YidCalDisplayDevice, SensorEntity):
         else:
             is_upcoming_today = self.helper.is_upcoming_shabbos_mevorchim(today)
 
+        # ─── Shabbos Mevorchim till Rosh Chodesh: chatzos Friday before the
+        # Mevorchim Shabbos → tzeis when Rosh Chodesh starts (the same tzeis
+        # the ראש חודש flag turns on at). No window for Tishrei.
+        is_mev_till_rc = False
+        for _off in range(0, 45):
+            _span = he.mevorchim_till_rc_span(today + timedelta(days=_off))
+            if _span is None:
+                continue
+            _friday, _erev_rc = _span
+            _start, _end = flag_window(
+                geo=self._geo, tz=tz, day=_friday,
+                shape=(("chatzos", 0), ("tzeis", (_erev_rc - _friday).days)),
+                candle_offset=self._candle_offset,
+                havdalah_offset=self._havdalah_offset,
+            )
+            if now_local < _end:
+                is_mev_till_rc = _start <= now_local
+                break
+
         h, mi, chal = ctx["hours"], ctx["minutes"], ctx["chalakim"]
         is_special = ctx["is_special"]
         molad_month_name = ctx["month_hebrew"]
@@ -580,6 +601,8 @@ class MoladSensor(YidCalDisplayDevice, SensorEntity):
             # True for the ENTIRE Shabbos window only when it's a Mevorchim Shabbos
             "Is_Shabbos_Mevorchim": is_mev_window,
             "Is_Upcoming_Shabbos_Mevorchim": is_upcoming_today,
+            # Chatzos Friday before Shabbos Mevorchim → tzeis Rosh Chodesh starts
+            "Is_Shabbos_Mevorchim_Till_Rosh_Chodesh": is_mev_till_rc,
             "Month_Name": molad_month_name,
             "Full_Molad": full_molad,
             # The two always-on renderings, whatever the state's language is.

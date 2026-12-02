@@ -987,6 +987,23 @@ def mevorchim_shabbos_for_month(target_year: int, target_month: int) -> date_cls
     return first_rc - timedelta(days=days_back)
 
 
+def mevorchim_till_rc_span(rc1: date_cls) -> tuple[date_cls, date_cls] | None:
+    """For a Rosh Chodesh whose first day is ``rc1``: (Friday before its
+    Shabbos Mevorchim, Erev Rosh Chodesh). The molad sensor's
+    ``Is_Shabbos_Mevorchim_Till_Rosh_Chodesh`` runs from chatzos of the
+    first to tzeis of the second. None for Tishrei (never benched) or when
+    ``rc1`` is not a first Rosh Chodesh day.
+    """
+    pos = rc_day_position_for_date(rc1)
+    if pos is None or pos[0] != 1:
+        return None
+    last = PHebrewDate.from_pydate(rc1 + timedelta(days=pos[1] - 1))
+    mev = mevorchim_shabbos_for_month(last.year, last.month)
+    if mev is None:
+        return None
+    return mev - timedelta(days=1), rc1 - timedelta(days=1)
+
+
 def format_rc_days_he(rc_days_civil: list[date_cls]) -> str:
     """Format the RC weekdays in Mevorchim phrasing (NO parsha labels):
       • Single weekday: 'ר״ח יום ב׳'
