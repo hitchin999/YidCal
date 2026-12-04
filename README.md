@@ -108,6 +108,8 @@ Entities are grouped into these Devices/Services for clarity in Home Assistant�
   * **חנוכה** *(ON at Tzeis (entering 25 Kislev), OFF at Tzeis (end of זאת חנוכה))*
   * **ערב שבת חנוכה** *(ON at Alos, OFF at candle-lighting — any Friday of Chanukah, and ערב חנוכה when it falls on Friday)*
   * **שבת חנוכה** *(ON at candle-lighting (Friday), OFF at Tzeis (Motzei Shabbos))*
+
+    *Extra attributes on `binary_sensor.yidcal_erev_shabbos_chanukah` and `binary_sensor.yidcal_shabbos_chanukah`* (`"true"`/`"false"`, for the current or next Chanukah): `Two_Erev_Shabbos_Chanukah` / `Two_Shabbos_Chanukah` (this Chanukah has two), `First_…` / `Second_…` (true while that one is on, e.g. `Second_Erev_Shabbos_Chanukah` is true on the second Friday from alos to candle-lighting).
   * **שבת חנוכה ראש חודש** *(ON at candle-lighting (Friday), OFF at Tzeis (Motzei Shabbos))*
   * **א׳ דחנוכה** *(ON at Tzeis (entering 25 Kislev), OFF at Tzeis)*
   * **ב׳ דחנוכה** *(ON at Tzeis (prior), OFF at Tzeis)*

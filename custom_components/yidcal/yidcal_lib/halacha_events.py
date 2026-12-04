@@ -2118,6 +2118,24 @@ FLAG_RULE_OPTIONS: dict[str, str] = {
 }
 
 
+def chanukah_shabbos_dates(d: date_cls) -> tuple[list[date_cls], list[date_cls]]:
+    """Fridays that are ערב שבת חנוכה and Saturdays that are שבת חנוכה, for
+    the Chanukah that is current or next as of ``d`` (ערב חנוכה through
+    זאת חנוכה counts as current). Uses the flag rules themselves, so the
+    count always agrees with the flags: 1 or 2 of each.
+    """
+    erev = PHebrewDate(PHebrewDate.from_pydate(d).year, 9, 24).to_pydate()
+    if d > erev + timedelta(days=8):
+        erev = PHebrewDate(PHebrewDate.from_pydate(d).year + 1, 9, 24).to_pydate()
+    days = [erev + timedelta(days=i) for i in range(9)]
+    fri_rule = FLAG_SPECS["ערב שבת חנוכה"][0]
+    sat_rule = FLAG_SPECS["שבת חנוכה"][0]
+    return (
+        [x for x in days if fri_rule(x, True)],
+        [x for x in days if sat_rule(x, True)],
+    )
+
+
 def ykk_in_scope(d: date_cls, scope: str) -> bool:
     """Whether a Yom Kippur Katan day ``d`` is covered by the sensor's
     ``yom_kippur_katan_scope`` option: ``elul`` (Erev RC Elul only),

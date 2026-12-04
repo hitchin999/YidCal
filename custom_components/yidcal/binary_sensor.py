@@ -33,6 +33,7 @@ set_language("he")
 
 from pyluach.hebrewcal import HebrewDate as PHebrewDate
 from .yidcal_lib.helper import YidCalHelper
+from .yidcal_lib.halacha_events import chanukah_shabbos_dates
 from .sensor import ShabbosMevorchimSensor, UpcomingShabbosMevorchimSensor
 from .no_music_sensor import NoMusicSensor
 from .upcoming_yomtov_sensor import UpcomingYomTovSensor
@@ -352,6 +353,29 @@ class HolidayAttributeBinarySensor(YidCalDevice, RestoreEntity, BinarySensorEnti
                     "source_entity": "sensor.yidcal_holiday",
                     "source_attribute": self.attr_name,
                 }
+
+        # Chanukah with two Erev Shabbos / two Shabbosim: say how many this
+        # Chanukah has and which one is on now ("true"/"false" strings, so
+        # the UI attribute picker matches them as typed).
+        if self.attr_name in ("ערב שבת חנוכה", "שבת חנוכה"):
+            today = (now or dt_util.now()).date()
+            fridays, shabbosim = chanukah_shabbos_dates(today)
+            if self.attr_name == "ערב שבת חנוכה":
+                dates, cur, tag = fridays, today, "Erev_Shabbos_Chanukah"
+            else:
+                # ON from Friday candle-lighting: "this" Shabbos is tomorrow
+                dates, tag = shabbosim, "Shabbos_Chanukah"
+                cur = today + timedelta(days=1) if today.weekday() == 4 else today
+
+            def _tf(v: bool) -> str:
+                return "true" if v else "false"
+
+            on = bool(self._attr_is_on)
+            self._attr_extra_state_attributes.update({
+                f"Two_{tag}": _tf(len(dates) == 2),
+                f"First_{tag}": _tf(on and len(dates) >= 1 and cur == dates[0]),
+                f"Second_{tag}": _tf(on and len(dates) == 2 and cur == dates[1]),
+            })
 
         # Publish immediately, on the aligned :00 tick. Without this the
         # method only mutates in-memory attributes -- nothing reaches HA
