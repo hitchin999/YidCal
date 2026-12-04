@@ -2037,7 +2037,10 @@ FLAG_SPECS: dict[str, tuple] = {
     "ו׳ דחנוכה":       (lambda d, diaspora: _chanukah_day(d) == 6, "havdalah_havdalah"),
     "ז׳ דחנוכה":       (lambda d, diaspora: _chanukah_day(d) == 7, "havdalah_havdalah"),
     "זאת חנוכה":       (lambda d, diaspora: _chanukah_day(d) == 8, "havdalah_havdalah"),
-    "ערב שבת חנוכה":   (lambda d, diaspora: d.weekday() == 4 and _chanukah_day(d) > 0, "alos_candle"),
+    # Any Friday of Chanukah, plus ערב חנוכה on a Friday (the menorah is lit
+    # before Shabbos then too)
+    "ערב שבת חנוכה":   (lambda d, diaspora: d.weekday() == 4 and (_chanukah_day(d) > 0
+                         or _month_day(d) == (9, 24)), "alos_candle"),
     "צום עשרה בטבת":   (lambda d, diaspora: _month_day(d) == (10, 10), "alos_havdalah"),
     "חמשה עשר בשבט":   (lambda d, diaspora: _month_day(d) == (11, 15), "havdalah_havdalah"),
     "ערב פסח מוקדם":   (lambda d, diaspora: _month_day(d) == (1, 13) and d.weekday() == 4, "havdalah_candle"),

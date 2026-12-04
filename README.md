@@ -106,7 +106,7 @@ Entities are grouped into these Devices/Services for clarity in Home Assistant�
   * **אסרו חג סוכות** *(ON at Tzeis (end of שמחת תורה), OFF at Tzeis)*
   * **ערב חנוכה** *(ON at Alos, OFF at Tzeis)*
   * **חנוכה** *(ON at Tzeis (entering 25 Kislev), OFF at Tzeis (end of זאת חנוכה))*
-  * **ערב שבת חנוכה** *(ON at Alos, OFF at candle-lighting)*
+  * **ערב שבת חנוכה** *(ON at Alos, OFF at candle-lighting — any Friday of Chanukah, and ערב חנוכה when it falls on Friday)*
   * **שבת חנוכה** *(ON at candle-lighting (Friday), OFF at Tzeis (Motzei Shabbos))*
   * **שבת חנוכה ראש חודש** *(ON at candle-lighting (Friday), OFF at Tzeis (Motzei Shabbos))*
   * **א׳ דחנוכה** *(ON at Tzeis (entering 25 Kislev), OFF at Tzeis)*
