@@ -1,0 +1,64 @@
+"""Run with PYTHONPATH=custom_components/yidcal python -m unittest discover -s tests."""
+
+import re
+import unittest
+
+from pyluach import parshios
+
+from parsha_names import parsha_english, parsha_hebrew_nikud
+
+
+class ParshaNameTests(unittest.TestCase):
+    def test_all_54_parshiyos(self):
+        # A pointed form can omit a mater lectionis used in pyluach's spelling.
+        pointed_spellings = {
+            "מצורע": "מצרע", "קדושים": "קדשים", "בחוקותי": "בחקתי",
+            "בהעלותך": "בהעלתך", "כי תבא": "כי תבוא",
+        }
+        self.assertEqual(len(parshios.PARSHIOS_HEBREW), 54)
+        for name, english in zip(parshios.PARSHIOS_HEBREW, parshios.PARSHIOS):
+            with self.subTest(name=name):
+                state = f"פרשת {name}"
+                result = parsha_hebrew_nikud(state)
+                self.assertTrue(result.startswith("פָּרָשַׁת "))
+                pointed_name = result.removeprefix("פָּרָשַׁת ")
+                for word in pointed_name.split():
+                    self.assertRegex(word, r"[\u05b0-\u05bb]")
+                self.assertEqual(
+                    re.sub(r"[\u0591-\u05bd\u05bf-\u05c7]", "", pointed_name),
+                    pointed_spellings.get(name, name),
+                )
+                self.assertEqual(parsha_english(state), f"Parshas {english}")
+
+    def test_all_seven_double_readings(self):
+        readings = {
+            "ויקהל-פקודי": "וַיַּקְהֵל-פְקוּדֵי",
+            "תזריע-מצורע": "תַזְרִיעַ-מְצֹרָע",
+            "אחרי-קדושים": "אַחֲרֵי-קְדֹשִׁים",
+            "בהר-בחוקותי": "בְּהַר-בְּחֻקֹּתַי",
+            "חקת-בלק": "חֻקַּת-בָּלָק",
+            "מטות-מסעי": "מַטּוֹת-מַסְעֵי",
+            "נצבים-וילך": "נִצָּבִים-וַיֵּלֶךְ",
+        }
+        for raw, pointed in readings.items():
+            with self.subTest(reading=raw):
+                self.assertEqual(parsha_hebrew_nikud(f"פרשת {raw}"), f"פָּרָשַׁת {pointed}")
+
+    def test_special_display_forms(self):
+        cases = {
+            "פרשת מקץ": "פָּרָשַׁת מִקֵּץ",
+            "פרשת טהרה": "פָּרָשַׁת טָהֳרָה",
+            "פרשת תזריע-טהרה": "פָּרָשַׁת תַזְרִיעַ-טָהֳרָה",
+            "פרשת שמיני א׳": "פָּרָשַׁת שְׁמִינִי א׳",
+            "פרשת וזאת הברכה": "פָּרָשַׁת וְזֹאת הַבְּרָכָה",
+        }
+        for state, expected in cases.items():
+            with self.subTest(state=state):
+                self.assertEqual(parsha_hebrew_nikud(state), expected)
+        self.assertEqual(parsha_english("פרשת תזריע-טהרה א׳"), "Parshas Tazria-Tahara I")
+
+    def test_blank_and_unrecognized_states(self):
+        for state in ("", "unavailable", "פרשת ", "פרשת נח-?"):
+            with self.subTest(state=state):
+                self.assertEqual(parsha_hebrew_nikud(state), "")
+                self.assertEqual(parsha_english(state), "")
