@@ -20,8 +20,8 @@ class ParshaNameTests(unittest.TestCase):
             with self.subTest(name=name):
                 state = f"פרשת {name}"
                 result = parsha_hebrew_nikud(state)
-                self.assertTrue(result.startswith("פָּרָשַׁת "))
-                pointed_name = result.removeprefix("פָּרָשַׁת ")
+                self.assertTrue(result.startswith("פַּרְשַׁת "))
+                pointed_name = result.removeprefix("פַּרְשַׁת ")
                 for word in pointed_name.split():
                     self.assertRegex(word, r"[\u05b0-\u05bb]")
                 self.assertEqual(
@@ -32,8 +32,8 @@ class ParshaNameTests(unittest.TestCase):
 
     def test_all_seven_double_readings(self):
         readings = {
-            "ויקהל-פקודי": "וַיַּקְהֵל-פְקוּדֵי",
-            "תזריע-מצורע": "תַזְרִיעַ-מְצֹרָע",
+            "ויקהל-פקודי": "וַיַּקְהֵל-פְּקוּדֵי",
+            "תזריע-מצורע": "תַּזְרִיעַ-מְצֹרָע",
             "אחרי-קדושים": "אַחֲרֵי-קְדֹשִׁים",
             "בהר-בחוקותי": "בְּהַר-בְּחֻקֹּתַי",
             "חקת-בלק": "חֻקַּת-בָּלָק",
@@ -42,15 +42,15 @@ class ParshaNameTests(unittest.TestCase):
         }
         for raw, pointed in readings.items():
             with self.subTest(reading=raw):
-                self.assertEqual(parsha_hebrew_nikud(f"פרשת {raw}"), f"פָּרָשַׁת {pointed}")
+                self.assertEqual(parsha_hebrew_nikud(f"פרשת {raw}"), f"פַּרְשַׁת {pointed}")
 
     def test_special_display_forms(self):
         cases = {
-            "פרשת מקץ": "פָּרָשַׁת מִקֵּץ",
-            "פרשת טהרה": "פָּרָשַׁת טָהֳרָה",
-            "פרשת תזריע-טהרה": "פָּרָשַׁת תַזְרִיעַ-טָהֳרָה",
-            "פרשת שמיני א׳": "פָּרָשַׁת שְׁמִינִי א׳",
-            "פרשת וזאת הברכה": "פָּרָשַׁת וְזֹאת הַבְּרָכָה",
+            "פרשת מקץ": "פַּרְשַׁת מִקֵּץ",
+            "פרשת טהרה": "פַּרְשַׁת טָהֳרָה",
+            "פרשת תזריע-טהרה": "פַּרְשַׁת תַּזְרִיעַ-טָהֳרָה",
+            "פרשת שמיני א׳": "פַּרְשַׁת שְׁמִינִי א׳",
+            "פרשת וזאת הברכה": "פַּרְשַׁת וְזֹאת הַבְּרָכָה",
         }
         for state, expected in cases.items():
             with self.subTest(state=state):

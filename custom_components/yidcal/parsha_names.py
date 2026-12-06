@@ -36,11 +36,11 @@ _HEB_TO_NIKUD = {
     "תצוה": "תְּצַוֶּה",
     "כי תשא": "כִּי תִשָּׂא",
     "ויקהל": "וַיַּקְהֵל",
-    "פקודי": "פְקוּדֵי",
+    "פקודי": "פְּקוּדֵי",
     "ויקרא": "וַיִּקְרָא",
     "צו": "צַו",
     "שמיני": "שְׁמִינִי",
-    "תזריע": "תַזְרִיעַ",
+    "תזריע": "תַּזְרִיעַ",
     "מצורע": "מְצֹרָע",
     "אחרי מות": "אַחֲרֵי מוֹת",
     "קדושים": "קְדֹשִׁים",
@@ -93,4 +93,4 @@ def parsha_english(state: str) -> str:
 
 def parsha_hebrew_nikud(state: str) -> str:
     """Point the final Hebrew display name, retaining its separator and week suffix."""
-    return _format_parsha(state, _HEB_TO_NIKUD, "פָּרָשַׁת", " א׳")
+    return _format_parsha(state, _HEB_TO_NIKUD, "פַּרְשַׁת", " א׳")
