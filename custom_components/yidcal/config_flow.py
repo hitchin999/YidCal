@@ -14,6 +14,7 @@ from .yidcal_lib.alos_options import (
     DEFAULT_ALOS_OPTION,
     FOLLOW_PRIMARY,
 )
+from .yidcal_lib.tzeis_options import TZEIS_OPTIONS
 from . import ui_strings as S
 from .ui_strings import CONF_UI_LANGUAGE
 
@@ -36,6 +37,17 @@ CONF_KIDDUSH_LEVANA_START = "kiddush_levana_start"
 #: "all" (every Erev RC the minhag says it).
 CONF_YOM_KIPPUR_KATAN_SCOPE = "yom_kippur_katan_scope"
 DEFAULT_YOM_KIPPUR_KATAN_SCOPE = "elul"
+
+# ============ Fast Day Times (countdown timers only) ============
+#: "havdalah" = sunset + the General page's havdalah offset (the old,
+#: and default, end). Any other value is a tzeis_options key.
+FAST_TZEIS_HAVDALAH = "havdalah"
+CONF_FAST_MINOR_ALOS = "fast_minor_alos"
+DEFAULT_FAST_MINOR_ALOS = "fixed_72"
+CONF_FAST_MINOR_TZEIS = "fast_minor_tzeis"
+DEFAULT_FAST_MINOR_TZEIS = FAST_TZEIS_HAVDALAH
+CONF_FAST_TISHA_BAV_TZEIS = "fast_tisha_bav_tzeis"
+DEFAULT_FAST_TISHA_BAV_TZEIS = FAST_TZEIS_HAVDALAH
 DEFAULT_KIDDUSH_LEVANA_START = "zayin"
 CONF_UPCOMING_LOOKAHEAD_DAYS = "upcoming_lookahead_days"
 DEFAULT_UPCOMING_LOOKAHEAD_DAYS = 2
@@ -453,6 +465,36 @@ def _zmanim_schema(lang, get):
     })
 
 
+def _fast_times_schema(lang, get):
+    """Fast Day Times: what the Fast Starts In / Fast Ends In timers count to.
+
+    Short fasts get a start (alos) and an end (tzeis); Tisha B'Av only an
+    end, since it always starts at shkia. Yom Kippur is not configurable.
+    """
+    alos_options = [
+        {"value": opt.key, "label": S.alos_label(opt, lang)}
+        for opt in ALOS_OPTIONS
+    ]
+    tzeis_options = (
+        [{"value": FAST_TZEIS_HAVDALAH, "label": S.fast_tzeis_havdalah(lang)}]
+        + [{"value": opt.key, "label": S.alos_label(opt, lang)} for opt in TZEIS_OPTIONS]
+    )
+    return vol.Schema({
+        vol.Optional(
+            CONF_FAST_MINOR_ALOS,
+            default=get(CONF_FAST_MINOR_ALOS, DEFAULT_FAST_MINOR_ALOS),
+        ): selector({"select": {"options": alos_options}}),
+        vol.Optional(
+            CONF_FAST_MINOR_TZEIS,
+            default=get(CONF_FAST_MINOR_TZEIS, DEFAULT_FAST_MINOR_TZEIS),
+        ): selector({"select": {"options": tzeis_options}}),
+        vol.Optional(
+            CONF_FAST_TISHA_BAV_TZEIS,
+            default=get(CONF_FAST_TISHA_BAV_TZEIS, DEFAULT_FAST_TISHA_BAV_TZEIS),
+        ): selector({"select": {"options": tzeis_options}}),
+    })
+
+
 def _yurtzeit_schema(lang, daily, weekly, dbs):
     return vol.Schema({
         vol.Optional(CONF_ENABLE_YURTZEIT_DAILY, default=daily): bool,
@@ -649,6 +691,7 @@ class OptionsFlowHandler(_LangFlowMixin, config_entries.OptionsFlow):
                 "calendars": "menu_calendars",
                 "yurtzeit": "menu_yurtzeit",
                 "early_shabbos_yt": "menu_early",
+                "fast_times": "menu_fast_times",
             },
             self._lang,
         )
@@ -684,6 +727,13 @@ class OptionsFlowHandler(_LangFlowMixin, config_entries.OptionsFlow):
         self._resolve_lang()
         if user_input is None:
             return self._form("calendars", _calendars_schema(self._lang, self._get))
+        return self._save({**(self._config_entry.options or {}), **user_input})
+
+    # -- fast day times --------------------------------------------------
+    async def async_step_fast_times(self, user_input=None):
+        self._resolve_lang()
+        if user_input is None:
+            return self._form("fast_times", _fast_times_schema(self._lang, self._get))
         return self._save({**(self._config_entry.options or {}), **user_input})
 
     # -- yurtzeit --------------------------------------------------------

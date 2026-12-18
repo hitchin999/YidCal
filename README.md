@@ -882,6 +882,14 @@ deadlines) are left alone rather than doubled up.
 
 *(Both are under the **YidCal — Display** device.)*
 
+**Fast Day Times** (Options → **Fast Day Times**) sets what these two timers count to:
+
+* **Short fasts – start**: any of the Alos opinions. Default 72 minutes before sunrise, as before.
+* **Short fasts – end** and **Tisha B'Av – end**: any of the Tzeis opinions, or **Same as the havdalah time** (the default, as before).
+* Tisha B'Av always starts at shkia, and Yom Kippur is not affected.
+
+Only the timers follow these settings. The fast sensors, calendars and the printed luach keep their own times. If a chosen time is later than the fast sensor's own end, the timer keeps counting after the sensor turns off.
+
 ### Friday Is Rosh Chodesh
 
 Shows the reminder: **“שניידן די נעגל, האר היינט לכבוד שבת”** when applicable:

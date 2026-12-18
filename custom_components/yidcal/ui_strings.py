@@ -152,6 +152,16 @@ LABELS = {
     "menu_early": {"yi": "פריער שבת / יום טוב", "he": "שבת / יום טוב מוקדמים", "en": "Early Shabbos / Yom Tov"},
     "menu_early_shabbos": {"yi": "פריער שבת", "he": "שבת מוקדמת", "en": "Early Shabbos"},
     "menu_early_yomtov": {"yi": "פריער יום טוב", "he": "יום טוב מוקדם", "en": "Early Yom Tov"},
+
+    # ---- Fast Day Times -----------------------------------------------
+    "menu_fast_times": {"yi": "תענית צייטן", "he": "זמני תעניות", "en": "Fast Day Times"},
+    "note_fast_times": {"yi": "דאס טוישט נאר די טיימערס Fast Starts In און Fast Ends In. די תענית סענסארס, קאלענדערס און לוח בלייבן ווי זיי זענען. יום כיפור טוישט זיך נישט.", "he": "משנה רק את הטיימרים Fast Starts In ו-Fast Ends In. חיישני התעניות, הלוחות והלוח המודפס נשארים כפי שהם. יום כיפור אינו משתנה.", "en": "Changes only the Fast Starts In / Fast Ends In timers. The fast sensors, calendars and printed luach stay as they are. Yom Kippur is not affected."},
+    "lbl_fast_minor_alos": {"yi": "תענית ציבור – ווען מען הייבט אן (עלות השחר)", "he": "תענית ציבור – תחילת הצום (עלות השחר)", "en": "Short fasts – start (Alos HaShachar)"},
+    "lbl_fast_minor_tzeis": {"yi": "תענית ציבור – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תענית ציבור – סוף הצום (צאת הכוכבים)", "en": "Short fasts – end (Tzeis HaKochavim)"},
+    "lbl_fast_tisha_bav_tzeis": {"yi": "תשעה באב – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תשעה באב – סוף הצום (צאת הכוכבים)", "en": "Tisha B'Av – end (Tzeis HaKochavim)"},
+    "dsc_fast_minor_alos": {"yi": "צום גדליה, עשרה בטבת, תענית אסתר און שבעה עשר בתמוז.", "he": "צום גדליה, עשרה בטבת, תענית אסתר ושבעה עשר בתמוז.", "en": "Tzom Gedalya, Asara B'Teves, Ta'anis Esther and Shiva Asar B'Tamuz."},
+    "dsc_fast_tisha_bav_tzeis": {"yi": "תשעה באב הייבט זיך אלעמאל אן ביי שקיעה.", "he": "תשעה באב מתחיל תמיד בשקיעה.", "en": "Tisha B'Av always starts at shkia."},
+    "sel_fast_tzeis_havdalah": {"yi": "ווי דער הבדלה צייט (אלגעמיינע סעטינגס)", "he": "כמו זמן ההבדלה (הגדרות כלליות)", "en": "Same as the havdalah time (General settings)"},
     "err_select_db_required": {"yi": "אויב איר סעלעקט א יארצייט־סענסאר, דארפט איר אויסוועלן כאטש איין דאטאבעיס", "he": "אם הופעל חיישן יומי או שבועי – יש לבחור לפחות מאגר אחד", "en": "If you enable a Yahrtzeit sensor, you must select at least one database."},
 }
 
@@ -168,6 +178,7 @@ TITLES = {
     "early_shabbos_yt": LABELS["menu_early"],
     "early_shabbos": LABELS["menu_early_shabbos"],
     "early_yomtov": LABELS["menu_early_yomtov"],
+    "fast_times": LABELS["menu_fast_times"],
 }
 
 #: Menu step headings (menus have no title -- see module docstring).
@@ -357,6 +368,9 @@ STEPS: dict[str, dict] = {
                                          "early_shabbos_plag_method", "early_shabbos_fixed_time",
                                          "early_shabbos_apply_rule", "early_shabbos_sunset_after"],
                               "descs": []},
+    "options.fast_times": {"kind": "form", "title": "fast_times", "note": "fast_times",
+                           "fields": ["fast_minor_alos", "fast_minor_tzeis", "fast_tisha_bav_tzeis"],
+                           "descs": ["fast_minor_alos", "fast_tisha_bav_tzeis"]},
     "options.early_yomtov": {"kind": "form", "title": "early_yomtov",
                              "fields": ["enable_early_yomtov", "early_yomtov_mode",
                                         "early_yomtov_plag_method", "early_yomtov_fixed_time",
@@ -435,6 +449,11 @@ def calendar_extra_label(key: str, lang: str) -> str:
 def alos_label(option, lang: str) -> str:
     """Label for one ``alos_options.AlosOption``."""
     return option.english if lang == "en" else option.hebrew
+
+
+def fast_tzeis_havdalah(lang: str) -> str:
+    """Label for the Fast Day Times 'same as havdalah' tzeis choice."""
+    return t("sel_fast_tzeis_havdalah", lang)
 
 
 def alos_follow_primary(lang: str) -> str:

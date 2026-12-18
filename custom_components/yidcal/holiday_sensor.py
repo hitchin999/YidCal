@@ -36,8 +36,14 @@ from .yidcal_lib.zman_compute import (
     round_floor as _round_floor,
     sunset_for_date,
     dawn_for_date,
+    alos_for_date,
+    tzeis_for_date,
     chatzos_hayom_for_date,
 )
+
+#: Short fasts, by their flag names (he.FLAG_SPECS decides the dates,
+#: including the nidche ones).
+_MINOR_FAST_FLAGS = ("צום גדליה", "תענית אסתר", "צום עשרה בטבת", "צום שבעה עשר בתמוז")
 
 
 def _compute_chatzos_hayom(geo: GeoLocation, base_date: datetime.date, tz: ZoneInfo) -> datetime.datetime:
@@ -418,6 +424,12 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Erev RC it is said, or all but Cheshvan (he.ykk_in_scope).
         # Read once - changing it reloads the entry.
         self._ykk_scope = cfg.get("yom_kippur_katan_scope", "elul")
+        # Fast Day Times page: what the fast countdown timers count to.
+        # Only the timers - the fast flags themselves keep alos 72 /
+        # havdalah. "havdalah" = sunset + havdalah offset.
+        self._fast_minor_alos = cfg.get("fast_minor_alos", "fixed_72")
+        self._fast_minor_tzeis = cfg.get("fast_minor_tzeis", "havdalah")
+        self._fast_tb_tzeis = cfg.get("fast_tisha_bav_tzeis", "havdalah")
 
         # Hebrew names
         set_language("he")
@@ -468,6 +480,38 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
     def options(self) -> list[str]:
         """Values visible in the HA UI select; filtered by mode."""
         return self._possible_states_for_mode() + [""]
+
+    def _fast_end(self, tz: ZoneInfo, day: datetime.date, option: str) -> datetime.datetime:
+        """RAW end of a fast on ``day`` per a Fast Day Times tzeis choice."""
+        if option == "havdalah":
+            return sunset_for_date(geo=self._geo, tz=tz, base_date=day) + timedelta(
+                minutes=self._havdalah_offset
+            )
+        return tzeis_for_date(
+            geo=self._geo, tz=tz, base_date=day, option=option,
+            havdalah_offset=self._havdalah_offset,
+        )
+
+    def _fast_timer_window(self, tz: ZoneInfo, now: datetime.datetime):
+        """(start, end) the countdown timers use for a short fast or Tisha
+        B'Av on today's civil date (even once over, so the timer stays
+        clear while the flag is still on), else tomorrow's, else None.
+        Independent of the fast flags, so a later tzeis / earlier alos
+        than the flags' keeps counting. Yom Kippur is not handled here.
+        """
+        for day in (now.date(), now.date() + timedelta(days=1)):
+            if any(he.FLAG_SPECS[n][0](day, self._diaspora) for n in _MINOR_FAST_FLAGS):
+                start = _round_floor(alos_for_date(
+                    geo=self._geo, tz=tz, base_date=day, option=self._fast_minor_alos))
+                end = self._fast_end(tz, day, self._fast_minor_tzeis)
+            elif he.FLAG_SPECS["תשעה באב"][0](day, self._diaspora):
+                start = _round_floor(sunset_for_date(
+                    geo=self._geo, tz=tz, base_date=day - timedelta(days=1)))
+                end = self._fast_end(tz, day, self._fast_tb_tzeis)
+            else:
+                continue
+            return start, end
+        return None
 
     async def async_update(self, now: datetime.datetime | None = None) -> None:
         if self.hass is None:
@@ -659,24 +703,15 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Minor fasts: timer starts at tzeis (havdalah) the evening before
         # Major fasts (YK, Tisha B'Av): timer starts at Chatzos HaYom of Erev
         
-        minor_fast_dates = [
-            (7, gedaliah_day),                    # Tzom Gedaliah
-            (10, 10),                             # 10 Tevet
-            (4, 17),                              # 17 Tammuz
-            (adar_month, 13),                     # Ta'anit Esther (real Adar)
-        ]
-        
-        # Check if tomorrow (by halachic day) is a minor fast
-        hd_tomorrow = PHebrewDate.from_pydate(festival_date)
+        # Check if tomorrow (by halachic day) is a minor fast - by the flag
+        # rules, so the nidche dates (e.g. Ta'anis Esther on 11 Adar) count.
         is_tomorrow_minor_fast = any(
-            hd_tomorrow.month == m and hd_tomorrow.day == d 
-            for m, d in minor_fast_dates
+            he.FLAG_SPECS[n][0](festival_date, self._diaspora) for n in _MINOR_FAST_FLAGS
         )
         
         # Check if today (actual date) is a minor fast day (for during-fast display)
         is_today_minor_fast = any(
-            hd_py_fast.month == m and hd_py_fast.day == d 
-            for m, d in minor_fast_dates
+            he.FLAG_SPECS[n][0](actual_date, self._diaspora) for n in _MINOR_FAST_FLAGS
         )
         
         # Compute tomorrow's dawn for minor fasts.
@@ -685,10 +720,11 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # and the countdown should reach 0 at the floor minute, not
         # the half-up minute (which could land after astronomical
         # alos when alos seconds ≥ 30).
-        next_dawn = _round_floor(dawn_for_date(geo=self._geo, tz=tz, base_date=festival_date))
+        # The alos is the Fast Day Times choice (default 72 min = the old one).
+        next_dawn = _round_floor(alos_for_date(
+            geo=self._geo, tz=tz, base_date=festival_date, option=self._fast_minor_alos))
         
         # ─── MINOR FASTS: Pre-fast countdown (tzeis evening before → alos) ───
-        no_fast_active_now = not any(attrs.get(f) for f in self.FAST_FLAGS)
         
         # For the window check: handle midnight rollover
         # If we're past midnight but before dawn, we're definitely past tzeis (which was hours ago)
@@ -702,7 +738,7 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Combined: either past midnight before dawn, OR evening after tzeis but before dawn
         in_minor_fast_prewindow = (past_midnight_before_dawn or evening_window) and now < next_dawn
         
-        if no_fast_active_now and is_tomorrow_minor_fast and in_minor_fast_prewindow:
+        if is_tomorrow_minor_fast and in_minor_fast_prewindow:
             remaining_sec = max(0, (next_dawn - now).total_seconds())
             minutes_remaining = math.ceil(remaining_sec / 60)
             h = minutes_remaining // 60
@@ -810,7 +846,14 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # ─── שבת חנוכה (ראש חודש), שבת חול המועד, שבת ראש חודש: he.FLAG_SPECS
 
         # ─── Countdown for fast ends in
-        if any(attrs.get(f) for f in self.FAST_FLAGS):
+        # Short fasts and Tisha B'Av count to the Fast Day Times choices,
+        # and keep counting even where those run past the flag's own window.
+        _timer = self._fast_timer_window(tz, now)
+        if _timer:
+            start_time_fast, end_time = _timer
+        if any(attrs.get(f) for f in self.FAST_FLAGS) or (
+            _timer and start_time_fast <= now < end_time
+        ):
             # during fast: show time until end
             if start_time_fast <= now < end_time:
                 remaining_sec = max(0, (end_time - now).total_seconds())
