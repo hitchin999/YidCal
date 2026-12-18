@@ -349,7 +349,7 @@ a timed block rather than an all-day one.
 
 * **Erev After Chatzos** (`binary_sensor.yidcal_erev_after_chatzos`)
   **ON** when all of the following are true: today is Erev Shabbos or Erev Yom Tov (and not itself Shabbos/YT), current time is **after Chatzos HaYom** (midday), and current time is **before** the erev window end (candle-lighting / early start).
-  *Attributes:* `Window_Start` / `Window_End` (chatzos → candle-lighting of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next real erev window), `Is_Erev_Day`, `Activation_Logic`
+  *Attributes:* `Window_Start` / `Window_End` (chatzos → candle-lighting of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next real erev window), `Is_Erev_Day`, `Erev_After_Chatzos_Till_Midnight` (`true` from chatzos on Erev Shabbos / Erev Yom Tov until 12:00 AM that night — keeps going after candle-lighting), `Activation_Logic`
 
 * **Motzi Tonight** (`binary_sensor.yidcal_motzi_tonight`)
   **ON** from **Chatzos HaYom** until **one minute after havdalah** on Shabbos or the last day of Yom Tov — any day whose night the **Motzi** sensor turns on (so not Shabbos going into Yom Tov, and not Yom Tov going into Shabbos). The extra minute overlaps the Motzi sensor turning on, so an automation can hand over from one to the other.

@@ -9,6 +9,9 @@ ON when ALL of these are true:
 
 Attributes:
   Is_Erev_Day         – whether today qualifies as an erev day at all
+  Erev_After_Chatzos_Till_Midnight
+                      – true from chatzos on an erev day until 12:00 AM
+                        that night (runs past candle-lighting)
   Window_Start        – ISO chatzos of the window we're in now ("" when OFF)
   Window_End          – ISO effective candle-lighting cutoff of it ("" when OFF)
   Next_Window_Start   – ISO chatzos of the current or next erev window
@@ -183,8 +186,13 @@ class ErevAfterChatzosSensor(YidCalSpecialDevice, BinarySensorEntity):
             and chatzos <= now_local < erev_end
         )
 
+        # Chatzos of an erev day → 12:00 AM that night (the civil date is
+        # still today), regardless of candle-lighting.
+        till_midnight = bool(is_erev and self._chatzos_for(today) <= now_local)
+
         self._attr_extra_state_attributes = {
             "Is_Erev_Day": is_erev,
+            "Erev_After_Chatzos_Till_Midnight": till_midnight,
             # Current window -- filled only while ON (like Nine Days).
             "Window_Start": chatzos.isoformat() if self._attr_is_on else "",
             "Window_End": erev_end.isoformat() if self._attr_is_on else "",
