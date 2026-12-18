@@ -1373,6 +1373,14 @@ def _json_default(o):
 # card can guard on it (``payload["schema_version"]``).
 _JSON_SCHEMA_VERSION = 1
 
+# Bump whenever the yearly JSON gains or changes CONTENT (a new section, a
+# corrected value). The automatic Erev-RH files record it, and any stored
+# file with a lower number is rebuilt on the next check - so an update
+# reaches everyone's JSON without waiting for Erev Rosh Hashanah.
+#   1 - (unrecorded) original
+#   2 - kiddush_levana section
+JSON_CONTENT_VERSION = 2
+
 
 def _sidecar_json_path(pdf_path: Path) -> Path:
     """The sidecar JSON path for a given PDF output path (same dir +
@@ -1488,6 +1496,7 @@ def _json_yearly_payload(
         rows.append(d)
     return {
         "schema_version": _JSON_SCHEMA_VERSION,
+        "content_version": JSON_CONTENT_VERSION,
         "kind": kind,
         "generated_at": datetime.now().isoformat(),
         "title_he": title_he,

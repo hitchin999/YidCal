@@ -1225,7 +1225,10 @@ under **`וויפיל יארן פאראויס צו האלטן`** (1–10, defaul
   (one back + this year + five ahead).
 
 > Only runs while the **Generate Luach (PDF)** service above is enabled. If your
-> configured location changes, the affected files are rebuilt.
+> configured location changes, the affected files are rebuilt. The same goes for an
+> update that adds something to the JSON (e.g. `kiddush_levana`): each file records a
+> `content_version`, and files from an older YidCal are rebuilt automatically, one at
+> a time, after the update.
 
 ---
 

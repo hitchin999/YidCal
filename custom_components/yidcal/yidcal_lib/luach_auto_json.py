@@ -83,7 +83,7 @@ from homeassistant.helpers.start import async_at_started
 import homeassistant.util.dt as dt_util
 
 from ..const import DOMAIN
-from .luach_service import SERVICE_GENERATE_LUACH, _OUTPUT_SUBDIR
+from .luach_service import JSON_CONTENT_VERSION, SERVICE_GENERATE_LUACH, _OUTPUT_SUBDIR
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -252,6 +252,10 @@ def _file_is_fresh(
             return False
         weekly = data.get("weekly") or {}
         if not weekly.get("weeks"):
+            return False
+        # Built by an older YidCal whose JSON lacked something this one
+        # writes (luach_service.JSON_CONTENT_VERSION) -> rebuild.
+        if int(data.get("content_version") or 1) < JSON_CONTENT_VERSION:
             return False
         if expected is not None and not _location_matches(data, expected):
             return False
@@ -580,9 +584,9 @@ class ErevRoshHashanahJsonAutoGen:
 
             if scan.get("moved"):
                 _LOGGER.info(
-                    "YidCal: location changed — %d stored luach year(s) %s "
-                    "were built elsewhere; rebuilding them for %s, %s one at "
-                    "a time",
+                    "YidCal: %d stored luach year(s) %s are out of date "
+                    "(older YidCal version or another location); rebuilding "
+                    "them for %s, %s one at a time",
                     len(scan["moved"]), scan["moved"],
                     expected["lat"] if expected else "?",
                     expected["lon"] if expected else "?",
