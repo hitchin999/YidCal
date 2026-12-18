@@ -1963,6 +1963,39 @@ def _is_yom_tov(d: date_cls, diaspora: bool) -> bool:
     return _cached_is_yom_tov(d, diaspora)
 
 
+def shabbos_yt_spans(
+    start: date_cls, days: int, diaspora: bool
+) -> list[tuple[date_cls, list[date_cls]]]:
+    """Every Shabbos / Yom Tov span whose Erev falls in ``start`` ..
+    ``start + days - 1``, as ``(erev, [day 1, day 2, day 3])``.
+
+    The Erev is the weekday before the span (Erev Shabbos or Erev Yom Tov);
+    the days are the Shabbos and Yom Tov days that follow it back to back,
+    so Yom Tov running into Shabbos (or Shabbos into Yom Tov) is one span of
+    up to three days. A Friday that is itself Yom Tov is a span day, never
+    an Erev.
+    """
+    def holy(d: date_cls) -> bool:
+        return d.weekday() == 5 or _is_yom_tov(d, diaspora)
+
+    out: list[tuple[date_cls, list[date_cls]]] = []
+    d = start
+    end = start + timedelta(days=days)
+    while d < end:
+        nxt = d + timedelta(days=1)
+        if holy(nxt) and not holy(d):
+            span: list[date_cls] = []
+            x = nxt
+            while holy(x):
+                span.append(x)
+                x += timedelta(days=1)
+            out.append((d, span))
+            d = x
+        else:
+            d = nxt
+    return out
+
+
 def motzi_tonight(d: date_cls, diaspora: bool) -> bool:
     """``d`` is a day whose night is a Motzi - the night
     binary_sensor.yidcal_motzi turns on: Shabbos, or the last day of Yom

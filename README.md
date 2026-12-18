@@ -355,6 +355,21 @@ a timed block rather than an all-day one.
   **ON** from **Chatzos HaYom** until **one minute after havdalah** on Shabbos or the last day of Yom Tov — any day whose night the **Motzi** sensor turns on (so not Shabbos going into Yom Tov, and not Yom Tov going into Shabbos). The extra minute overlaps the Motzi sensor turning on, so an automation can hand over from one to the other.
   *Attributes:* `Window_Start` / `Window_End` (chatzos → havdalah + 1 min of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next window), `Activation_Logic`
 
+* **Shkia Erev** (`sensor.yidcal_shkia_erev`), **Shkia Day 1** (`sensor.yidcal_shkia_day_1`), **Shkia Day 2** (`sensor.yidcal_shkia_day_2`), **Shkia Day 3** (`sensor.yidcal_shkia_day_3`)
+  Timestamp sensors holding the **Shkia of one fixed day** of a Shabbos / Yom Tov span, so an automation with a time trigger on the sensor runs **only on that day**:
+  * **Shkia Erev:** Erev Shabbos or Erev Yom Tov (the weekday before the span). A Friday that is itself Yom Tov is a span day, not an Erev.
+  * **Shkia Day 1:** Shabbos, or Yom Tov day 1.
+  * **Shkia Day 2 / Day 3:** the second and third day of the span (Yom Tov day 2, Shabbos after Yom Tov, Yom Tov after Shabbos). Created with the **“Create separate candle lighting sensors for Night 2/Night 3”** option, like the Night 2 / Night 3 candle sensors.
+
+  Each one stays on its own day: the state is that day's Shkia in the current or next span that has it, and moves on **one minute after** that Shkia. The value is the same as `sensor.yidcal_shkia` (rounded half-up to the minute).
+  *Attributes:* `Shkia_With_Seconds`, `Shkia_Simple`, `Shkia_Date`, `Day_Type` (`Erev Shabbos` / `Erev Yom Tov` / `Shabbos` / `Yom Tov` / `Shabbos Yom Tov`), `Span_Days`, `Window_Start` (candle lighting that starts the span), `Window_End` (havdalah that ends it), `Activation_Logic`
+
+  ```yaml
+  triggers:
+    - trigger: time
+      at: sensor.yidcal_shkia_erev   # only Erev Shabbos / Erev Yom Tov
+  ```
+
 * **Erev Tisha B’Av After Chatzos** (`binary_sensor.yidcal_erev_tisha_bav_after_chatzos`)
   **ON** when all of the following are true: today is **Erev Tisha B’Av** (the daytime of 8 Av), current time is **after Chatzos HaYom** (midday), and current time is **before shkia** (the moment the fast / תשעה באב begins). Always **OFF** when the erev-of-fast falls on **Shabbos** — a **nidcheh** year (9 Av on Shabbos, the fast deferred to Sunday) or when 8 Av itself is Shabbos — since there is no after-chatzos window on Shabbos.
   *Attributes:* `Window_Start` / `Window_End` (chatzos → shkia of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next real window, skipping years whose erev is Shabbos), `Is_Erev_Tisha_Bav_Day`, `Erev_Falls_On_Shabbos`, `Activation_Logic`
