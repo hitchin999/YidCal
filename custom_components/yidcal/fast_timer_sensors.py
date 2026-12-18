@@ -39,6 +39,8 @@ ATTR_STARTS_AT = "fast_starts_at"            # stable ISO ts
 ATTR_ENDS_AT = "fast_ends_at"                # stable ISO ts
 ATTR_TEXT_STARTS = "מען פאַסט אַן און"        # ticking text
 ATTR_TEXT_ENDS = "מען פאַסט אויס און"         # ticking text
+ATTR_WINDOW_START = "fast_window_start"      # whole fast, ISO
+ATTR_WINDOW_END = "fast_window_end"
 
 # Entity ids for quiet_recorder (imported by __init__.py)
 SILENCED_ENTITY_IDS = {
@@ -74,6 +76,8 @@ class _FastCountdownBase(YidCalDisplayDevice, SensorEntity):
         self._attr_extra_state_attributes: dict = {
             "unit_of_measurement": "",
             "target": "",
+            "Fast_Start": "",
+            "Fast_End": "",
         }
 
     async def async_added_to_hass(self) -> None:
@@ -93,12 +97,17 @@ class _FastCountdownBase(YidCalDisplayDevice, SensorEntity):
         holiday = self.hass.states.get("sensor.yidcal_holiday")
         text = (holiday.attributes.get(self._text_key) or "") if holiday else ""
         target = (holiday.attributes.get(self._ts_key) or "") if holiday else ""
+        a = holiday.attributes if holiday else {}
 
         # Preserve the classic behavior: ticking HH:MM, "" when idle
         self._attr_native_value = text
         self._attr_extra_state_attributes = {
             "unit_of_measurement": "",
             "target": target,
+            # The fast this timer is about: its start and end (ISO), set
+            # whenever either timer is showing, blank otherwise.
+            "Fast_Start": a.get(ATTR_WINDOW_START) or "",
+            "Fast_End": a.get(ATTR_WINDOW_END) or "",
         }
 
 

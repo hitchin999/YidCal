@@ -352,12 +352,17 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # entities (see fast_timers.py).
         attrs["fast_starts_at"] = ""
         attrs["fast_ends_at"] = ""
+        # The whole fast the timers are about (start AND end), set while
+        # either countdown shows.
+        attrs["fast_window_start"] = ""
+        attrs["fast_window_end"] = ""
         return attrs
 
     def _prune_attrs_for_mode(self, attrs: dict[str, bool | str]) -> dict[str, bool | str]:
         allowed = set(self._empty_attrs_for_mode().keys())
         # keep special meta keys
-        keep_always = {"מען פאַסט אויס און", "מען פאַסט אַן און", "fast_starts_at", "fast_ends_at"}
+        keep_always = {"מען פאַסט אויס און", "מען פאַסט אַן און", "fast_starts_at", "fast_ends_at",
+                       "fast_window_start", "fast_window_end"}
         return {k: v for k, v in attrs.items() if (k in allowed or k in keep_always)}
     
     @staticmethod
@@ -368,6 +373,8 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         attrs["מען פאַסט אַן און"] = ""   # fast starts in
         attrs["fast_starts_at"] = ""      # ISO ts, stable (no ticking)
         attrs["fast_ends_at"] = ""        # ISO ts, stable (no ticking)
+        attrs["fast_window_start"] = ""   # ISO, whole fast, while a timer shows
+        attrs["fast_window_end"] = ""
         return attrs
 
     # Two-day chagim where we want "א׳ ד<שם>" instead of "<שם> א׳"
@@ -883,6 +890,29 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         else:
             attrs["מען פאַסט אויס און"] = ""
             #_LOGGER.debug(f"No fast flag active, countdown cleared")
+
+        # ─── Whole-fast window for the timer sensors' Fast_Start / Fast_End
+        # Yom Kippur's start is always candle-lighting of Erev YK (the
+        # countdown's own start_time_fast moves around through the night).
+        _yk_erev = None
+        if (hd_py_fast.month, hd_py_fast.day) == (7, 9):
+            _yk_erev = actual_date
+        elif (hd_py_fast.month, hd_py_fast.day) == (7, 10):
+            _yk_erev = actual_date - timedelta(days=1)
+        if attrs.get("מען פאַסט אויס און"):
+            attrs["fast_window_start"] = (
+                _round_half_up(
+                    sunset_for_date(geo=self._geo, tz=tz, base_date=_yk_erev)
+                    - timedelta(minutes=self._candle_offset)
+                ) if _yk_erev else start_time_fast
+            ).isoformat()
+            attrs["fast_window_end"] = attrs["fast_ends_at"]
+        elif attrs.get("מען פאַסט אַן און"):
+            attrs["fast_window_start"] = attrs["fast_starts_at"]
+            attrs["fast_window_end"] = _round_ceil(_timer[1] if _timer else end_time).isoformat()
+        else:
+            attrs["fast_window_start"] = ""
+            attrs["fast_window_end"] = ""
 
         # מוצאי flags: he.FLAG_SPECS
 
