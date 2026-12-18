@@ -522,6 +522,45 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
             return start, end
         return None
 
+    def _next_fast_window(self, tz: ZoneInfo, now: datetime.datetime):
+        """(start, end) of the next fast that has not ended - short fasts and
+        Tisha B'Av per the Fast Day Times choices, Yom Kippur candle-lighting
+        → havdalah. Rounded like the timers. Cached per civil day."""
+        key = (now.date(), self._fast_minor_alos, self._fast_minor_tzeis, self._fast_tb_tzeis)
+        cached = getattr(self, "_next_fast_cache", None)
+        if not (cached and cached[0] == key and (cached[1] is None or now < cached[1][1])):
+            cached = (key, None)
+            for i in range(0, 400):
+                day = now.date() + timedelta(days=i)
+                if any(he.FLAG_SPECS[n][0](day, self._diaspora) for n in _MINOR_FAST_FLAGS):
+                    win = (
+                        _round_floor(alos_for_date(
+                            geo=self._geo, tz=tz, base_date=day, option=self._fast_minor_alos)),
+                        _round_ceil(self._fast_end(tz, day, self._fast_minor_tzeis)),
+                    )
+                elif he.FLAG_SPECS["תשעה באב"][0](day, self._diaspora):
+                    win = (
+                        _round_floor(sunset_for_date(
+                            geo=self._geo, tz=tz, base_date=day - timedelta(days=1))),
+                        _round_ceil(self._fast_end(tz, day, self._fast_tb_tzeis)),
+                    )
+                elif he.FLAG_SPECS["יום הכיפורים"][0](day, self._diaspora):
+                    win = (
+                        _round_half_up(
+                            sunset_for_date(geo=self._geo, tz=tz, base_date=day - timedelta(days=1))
+                            - timedelta(minutes=self._candle_offset)),
+                        _round_ceil(
+                            sunset_for_date(geo=self._geo, tz=tz, base_date=day)
+                            + timedelta(minutes=self._havdalah_offset)),
+                    )
+                else:
+                    continue
+                if now < win[1]:
+                    cached = (key, win)
+                    break
+            self._next_fast_cache = cached
+        return cached[1]
+
     async def async_update(self, now: datetime.datetime | None = None) -> None:
         if self.hass is None:
             return
@@ -911,8 +950,10 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
             attrs["fast_window_start"] = attrs["fast_starts_at"]
             attrs["fast_window_end"] = _round_ceil(_timer[1] if _timer else end_time).isoformat()
         else:
-            attrs["fast_window_start"] = ""
-            attrs["fast_window_end"] = ""
+            # No timer showing: the next fast, so the window is never blank.
+            _next = self._next_fast_window(tz, now)
+            attrs["fast_window_start"] = _next[0].isoformat() if _next else ""
+            attrs["fast_window_end"] = _next[1].isoformat() if _next else ""
 
         # מוצאי flags: he.FLAG_SPECS
 
