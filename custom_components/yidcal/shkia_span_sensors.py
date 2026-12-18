@@ -4,13 +4,21 @@ Timestamp sensors (Special Sensors): the Shkia of one fixed day of a
 Shabbos / Yom Tov span, so an automation with a time trigger on the
 sensor only runs on that day.
 
-  Shkia Erev    (sensor.yidcal_shkia_erev)   Erev Shabbos / Erev Yom Tov
-  Shkia Day 1   (sensor.yidcal_shkia_day_1)  Shabbos, or Yom Tov day 1
-  Shkia Day 2   (sensor.yidcal_shkia_day_2)  second day of the span
-  Shkia Day 3   (sensor.yidcal_shkia_day_3)  third day of the span
+  Erev Shkia            (sensor.yidcal_erev_shkia)           the weekday
+                        before a Shabbos / Yom Tov span (only one Erev)
+  Shabbos Shkia         (sensor.yidcal_shabbos_shkia)        every Shabbos
+  Yom Tov Day 1 Shkia   (sensor.yidcal_yom_tov_day_1_shkia)  day 1 of a
+  Yom Tov Day 2 Shkia   (sensor.yidcal_yom_tov_day_2_shkia)  span that has
+  Yom Tov Day 3 Shkia   (sensor.yidcal_yom_tov_day_3_shkia)  Yom Tov in it
 
-Day 2 / Day 3 are created with the "separate candle lighting sensors for
-Night 2 / Night 3" option, like the Night 2 / Night 3 candle sensors.
+The Yom Tov Day N sensors count the whole span from its first day, Shabbos
+included (like the Night 2 / Night 3 candle sensors): Thu-Fri Yom Tov then
+Shabbos is Day 1 / 2 / 3, and Shabbos then Sun-Mon Yom Tov is too. A plain
+Shabbos is not a Yom Tov span. Yom Kippur counts as Yom Tov. A Shabbos that
+is in a Yom Tov span fires both Shabbos Shkia and its Yom Tov Day sensor.
+
+Yom Tov Day 2 / Day 3 are created with the "separate candle lighting
+sensors for Night 2 / Night 3" option, like the Night 2 / Night 3 sensors.
 
 Each sensor stays on its own day: the state is the Shkia of that day in
 the current or next span that has it, and moves on to the next span one
@@ -43,7 +51,7 @@ import homeassistant.util.dt as dt_util
 from .const import DOMAIN
 from .device import YidCalSpecialDevice
 from .yidcal_lib.calcache import is_yom_tov
-from .yidcal_lib.halacha_events import shabbos_yt_spans
+from .yidcal_lib.halacha_events import _is_yom_tov, shabbos_yt_spans
 from .yidcal_lib.zman_compute import round_ceil, round_half_up, sunset_for_date
 from .zman_sensors import get_geo
 
@@ -54,13 +62,16 @@ _LOOK_AHEAD_DAYS = 420
 
 
 class _ShkiaSpanSensorBase(YidCalSpecialDevice, SensorEntity):
-    """Shkia of span day ``_day_index`` (0 = Erev, 1..3 = day of the span)."""
+    """Shkia of the next day picked by ``_targets`` (subclasses)."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_icon = "mdi:weather-sunset-down"
-    _day_index: int
     _slug: str
     _logic: str
+
+    def _targets(self, erev: date, span: list[date]) -> list[date]:
+        """This sensor's days within one span, in order."""
+        raise NotImplementedError
 
     def __init__(
         self, hass: HomeAssistant, candle_offset: int, havdalah_offset: int
@@ -91,10 +102,11 @@ class _ShkiaSpanSensorBase(YidCalSpecialDevice, SensorEntity):
         raw = sunset_for_date(geo=self._geo, tz=self._tz, base_date=d)
         return raw, round_half_up(raw)
 
-    def _day_type(self, d: date) -> str:
+    def _day_type(self, d: date, erev: date) -> str:
         # For the Erev, name it after the day it leads into.
-        day = d + timedelta(days=1) if self._day_index == 0 else d
-        prefix = "Erev " if self._day_index == 0 else ""
+        is_erev = d == erev
+        day = d + timedelta(days=1) if is_erev else d
+        prefix = "Erev " if is_erev else ""
         shabbos = day.weekday() == 5
         yt = is_yom_tov(day, self._diaspora)
         if shabbos and yt:
@@ -114,16 +126,13 @@ class _ShkiaSpanSensorBase(YidCalSpecialDevice, SensorEntity):
             _LOOK_BACK_DAYS + _LOOK_AHEAD_DAYS,
             self._diaspora,
         ):
-            if self._day_index == 0:
-                target = erev
-            elif len(span) >= self._day_index:
-                target = span[self._day_index - 1]
-            else:
-                continue
-            raw, rounded = self._shkia(target)
-            # Move on one minute after the Shkia, once the trigger has fired.
-            if now_local < rounded + timedelta(minutes=1):
-                found = (erev, span, target, raw, rounded)
+            for target in self._targets(erev, span):
+                raw, rounded = self._shkia(target)
+                # Move on one minute after the Shkia, once the trigger has fired.
+                if now_local < rounded + timedelta(minutes=1):
+                    found = (erev, span, target, raw, rounded)
+                    break
+            if found:
                 break
 
         old_value = getattr(self, "_attr_native_value", None)
@@ -147,7 +156,7 @@ class _ShkiaSpanSensorBase(YidCalSpecialDevice, SensorEntity):
                 "Shkia_With_Seconds": raw.isoformat(),
                 "Shkia_Simple": self._format_simple_time(rounded),
                 "Shkia_Date": target.isoformat(),
-                "Day_Type": self._day_type(target),
+                "Day_Type": self._day_type(target, erev),
                 "Span_Days": len(span),
                 "Window_Start": candle.isoformat(),
                 "Window_End": havdalah.isoformat(),
@@ -161,44 +170,74 @@ class _ShkiaSpanSensorBase(YidCalSpecialDevice, SensorEntity):
             self.async_write_ha_state()
 
 
-class ShkiaErevSensor(_ShkiaSpanSensorBase):
-    _attr_name = "Shkia Erev"
-    _slug = "shkia_erev"
-    _day_index = 0
+def _has_yom_tov(span: list[date], diaspora: bool) -> bool:
+    return any(_is_yom_tov(d, diaspora) for d in span)
+
+
+class ErevShkiaSensor(_ShkiaSpanSensorBase):
+    _attr_name = "Erev Shkia"
+    _slug = "erev_shkia"
     _logic = (
-        "Shkia of Erev Shabbos or Erev Yom Tov (the weekday before the "
-        "Shabbos / Yom Tov span). Moves to the next Erev one minute after "
+        "Shkia of Erev Shabbos or Erev Yom Tov: the weekday before the "
+        "Shabbos / Yom Tov span, only one Erev per span (a Yom Tov Friday is "
+        "a span day, not an Erev). Moves to the next Erev one minute after "
         "this Shkia."
     )
 
+    def _targets(self, erev, span):
+        return [erev]
 
-class ShkiaDay1Sensor(_ShkiaSpanSensorBase):
-    _attr_name = "Shkia Day 1"
-    _slug = "shkia_day_1"
-    _day_index = 1
+
+class ShabbosShkiaSensor(_ShkiaSpanSensorBase):
+    _attr_name = "Shabbos Shkia"
+    _slug = "shabbos_shkia"
     _logic = (
-        "Shkia of Shabbos, or of Yom Tov day 1 (the first day of the "
-        "Shabbos / Yom Tov span). Moves to the next span one minute after "
-        "this Shkia."
+        "Shkia of every Shabbos, including a Shabbos that is Yom Tov or in a "
+        "Yom Tov span. Moves to the next Shabbos one minute after this Shkia."
+    )
+
+    def _targets(self, erev, span):
+        return [d for d in span if d.weekday() == 5]
+
+
+class _YomTovDayShkiaSensor(_ShkiaSpanSensorBase):
+    """Day ``_n`` of a span that has Yom Tov in it, counted from the span's
+    first day (Shabbos included), like the Night 2 / Night 3 candles."""
+
+    _n: int
+
+    def _targets(self, erev, span):
+        if len(span) >= self._n and _has_yom_tov(span, self._diaspora):
+            return [span[self._n - 1]]
+        return []
+
+
+class YomTovDay1ShkiaSensor(_YomTovDayShkiaSensor):
+    _attr_name = "Yom Tov Day 1 Shkia"
+    _slug = "yom_tov_day_1_shkia"
+    _n = 1
+    _logic = (
+        "Shkia of day 1 of a Yom Tov span (Yom Kippur included). Moves to "
+        "the next Yom Tov span one minute after this Shkia."
     )
 
 
-class ShkiaDay2Sensor(_ShkiaSpanSensorBase):
-    _attr_name = "Shkia Day 2"
-    _slug = "shkia_day_2"
-    _day_index = 2
+class YomTovDay2ShkiaSensor(_YomTovDayShkiaSensor):
+    _attr_name = "Yom Tov Day 2 Shkia"
+    _slug = "yom_tov_day_2_shkia"
+    _n = 2
     _logic = (
-        "Shkia of the second day of a Shabbos / Yom Tov span (Yom Tov day 2, "
-        "or Shabbos after Yom Tov). Moves to the next such span one minute "
-        "after this Shkia."
+        "Shkia of day 2 of a Yom Tov span, counted from its first day "
+        "(Shabbos included): Yom Tov day 2, Shabbos after Yom Tov, or Yom Tov "
+        "after Shabbos. Moves on one minute after this Shkia."
     )
 
 
-class ShkiaDay3Sensor(_ShkiaSpanSensorBase):
-    _attr_name = "Shkia Day 3"
-    _slug = "shkia_day_3"
-    _day_index = 3
+class YomTovDay3ShkiaSensor(_YomTovDayShkiaSensor):
+    _attr_name = "Yom Tov Day 3 Shkia"
+    _slug = "yom_tov_day_3_shkia"
+    _n = 3
     _logic = (
-        "Shkia of the third day of a three-day Shabbos / Yom Tov span. Moves "
-        "to the next three-day span one minute after this Shkia."
+        "Shkia of day 3 of a three-day Yom Tov span (two days of Yom Tov and "
+        "Shabbos, in either order). Moves on one minute after this Shkia."
     )

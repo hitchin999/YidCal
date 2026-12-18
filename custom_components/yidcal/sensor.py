@@ -367,20 +367,22 @@ async def async_setup_entry(
         sensors.append(Night3CandleLightingSensor(hass, candle_offset, havdalah_offset))
 
     # ─────────────────────────────────────────────────────────────
-    # Shkia of a fixed span day (Special Sensors). Day 2 / Day 3 come
+    # Erev / Shabbos / Yom Tov Day N Shkia (Special Sensors). Day 2 / 3 come
     # with the multi-day candle option, like Night 2 / Night 3.
     # ─────────────────────────────────────────────────────────────
     from .shkia_span_sensors import (
-        ShkiaErevSensor,
-        ShkiaDay1Sensor,
-        ShkiaDay2Sensor,
-        ShkiaDay3Sensor,
+        ErevShkiaSensor,
+        ShabbosShkiaSensor,
+        YomTovDay1ShkiaSensor,
+        YomTovDay2ShkiaSensor,
+        YomTovDay3ShkiaSensor,
     )
-    sensors.append(ShkiaErevSensor(hass, candle_offset, havdalah_offset))
-    sensors.append(ShkiaDay1Sensor(hass, candle_offset, havdalah_offset))
+    sensors.append(ErevShkiaSensor(hass, candle_offset, havdalah_offset))
+    sensors.append(ShabbosShkiaSensor(hass, candle_offset, havdalah_offset))
+    sensors.append(YomTovDay1ShkiaSensor(hass, candle_offset, havdalah_offset))
     if enable_multiday_candles:
-        sensors.append(ShkiaDay2Sensor(hass, candle_offset, havdalah_offset))
-        sensors.append(ShkiaDay3Sensor(hass, candle_offset, havdalah_offset))
+        sensors.append(YomTovDay2ShkiaSensor(hass, candle_offset, havdalah_offset))
+        sensors.append(YomTovDay3ShkiaSensor(hass, candle_offset, havdalah_offset))
 
     # ─────────────────────────────────────────────────────────────
     # Extra Alos sensors (optional, one per opinion picked)

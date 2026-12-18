@@ -355,19 +355,24 @@ a timed block rather than an all-day one.
   **ON** from **Chatzos HaYom** until **one minute after havdalah** on Shabbos or the last day of Yom Tov — any day whose night the **Motzi** sensor turns on (so not Shabbos going into Yom Tov, and not Yom Tov going into Shabbos). The extra minute overlaps the Motzi sensor turning on, so an automation can hand over from one to the other.
   *Attributes:* `Window_Start` / `Window_End` (chatzos → havdalah + 1 min of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next window), `Activation_Logic`
 
-* **Shkia Erev** (`sensor.yidcal_shkia_erev`), **Shkia Day 1** (`sensor.yidcal_shkia_day_1`), **Shkia Day 2** (`sensor.yidcal_shkia_day_2`), **Shkia Day 3** (`sensor.yidcal_shkia_day_3`)
-  Timestamp sensors holding the **Shkia of one fixed day** of a Shabbos / Yom Tov span, so an automation with a time trigger on the sensor runs **only on that day**:
-  * **Shkia Erev:** Erev Shabbos or Erev Yom Tov (the weekday before the span). A Friday that is itself Yom Tov is a span day, not an Erev.
-  * **Shkia Day 1:** Shabbos, or Yom Tov day 1.
-  * **Shkia Day 2 / Day 3:** the second and third day of the span (Yom Tov day 2, Shabbos after Yom Tov, Yom Tov after Shabbos). Created with the **“Create separate candle lighting sensors for Night 2/Night 3”** option, like the Night 2 / Night 3 candle sensors.
+* **Erev Shkia** (`sensor.yidcal_erev_shkia`), **Shabbos Shkia** (`sensor.yidcal_shabbos_shkia`), **Yom Tov Day 1 Shkia** (`sensor.yidcal_yom_tov_day_1_shkia`), **Yom Tov Day 2 Shkia** (`sensor.yidcal_yom_tov_day_2_shkia`), **Yom Tov Day 3 Shkia** (`sensor.yidcal_yom_tov_day_3_shkia`)
+  Timestamp sensors holding the **Shkia of one kind of day**, so an automation with a time trigger on the sensor runs **only on that day**:
+  * **Erev Shkia:** Erev Shabbos or Erev Yom Tov — the weekday before the Shabbos / Yom Tov stretch. Only one Erev per stretch: a Yom Tov Friday is part of the stretch, not an Erev.
+  * **Shabbos Shkia:** every Shabbos, including a Shabbos that is Yom Tov or part of a Yom Tov stretch.
+  * **Yom Tov Day 1 / 2 / 3 Shkia:** day 1, 2 and 3 of a stretch that has Yom Tov in it, counted from its first day with Shabbos included — the same way the Night 2 / Night 3 candle sensors count. Yom Kippur counts as Yom Tov. A plain Shabbos is not a Yom Tov stretch. Day 2 / Day 3 are created with the **“Create separate candle lighting sensors for Night 2/Night 3”** option.
 
-  Each one stays on its own day: the state is that day's Shkia in the current or next span that has it, and moves on **one minute after** that Shkia. The value is the same as `sensor.yidcal_shkia` (rounded half-up to the minute).
-  *Attributes:* `Shkia_With_Seconds`, `Shkia_Simple`, `Shkia_Date`, `Day_Type` (`Erev Shabbos` / `Erev Yom Tov` / `Shabbos` / `Yom Tov` / `Shabbos Yom Tov`), `Span_Days`, `Window_Start` (candle lighting that starts the span), `Window_End` (havdalah that ends it), `Activation_Logic`
+  | Stretch | Erev | Day 1 | Day 2 | Day 3 |
+  |---|---|---|---|---|
+  | Pesach 5787: Thu–Fri Yom Tov, then Shabbos | Wed | Thu | Fri | Shabbos (+ Shabbos Shkia) |
+  | Shavuos 5789: Shabbos, then Sun–Mon Yom Tov | Fri | Shabbos (+ Shabbos Shkia) | Sun | Mon |
+
+  Each one stays on its own day: the state is that day's Shkia, and moves on to the next one **one minute after** that Shkia. The value is the same as `sensor.yidcal_shkia` (rounded half-up to the minute).
+  *Attributes:* `Shkia_With_Seconds`, `Shkia_Simple`, `Shkia_Date`, `Day_Type` (`Erev Shabbos` / `Erev Yom Tov` / `Erev Shabbos Yom Tov` / `Shabbos` / `Yom Tov` / `Shabbos Yom Tov`), `Span_Days`, `Window_Start` (candle lighting that starts the stretch), `Window_End` (havdalah that ends it), `Activation_Logic`
 
   ```yaml
   triggers:
     - trigger: time
-      at: sensor.yidcal_shkia_erev   # only Erev Shabbos / Erev Yom Tov
+      at: sensor.yidcal_erev_shkia   # only Erev Shabbos / Erev Yom Tov
   ```
 
 * **Erev Tisha B’Av After Chatzos** (`binary_sensor.yidcal_erev_tisha_bav_after_chatzos`)
