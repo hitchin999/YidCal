@@ -1963,6 +1963,18 @@ def _is_yom_tov(d: date_cls, diaspora: bool) -> bool:
     return _cached_is_yom_tov(d, diaspora)
 
 
+def motzi_tonight(d: date_cls, diaspora: bool) -> bool:
+    """``d`` is a day whose night is a Motzi - the night
+    binary_sensor.yidcal_motzi turns on: Shabbos, or the last day of Yom
+    Tov, with no Yom Tov after it, and not a Yom Tov that runs into Shabbos.
+    """
+    if _is_yom_tov(d + _DAY, diaspora):
+        return False
+    if d.weekday() == 5:
+        return True
+    return d.weekday() != 4 and _is_yom_tov(d, diaspora)
+
+
 def _is_asru_chag_sukkos(d: date_cls, diaspora: bool) -> bool:
     """Israel: 23 Tishrei. Diaspora: 24 Tishrei, or 25 when 24 is Shabbos."""
     h = PHebrewDate.from_pydate(d)

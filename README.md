@@ -351,6 +351,10 @@ a timed block rather than an all-day one.
   **ON** when all of the following are true: today is Erev Shabbos or Erev Yom Tov (and not itself Shabbos/YT), current time is **after Chatzos HaYom** (midday), and current time is **before** the erev window end (candle-lighting / early start).
   *Attributes:* `Window_Start` / `Window_End` (chatzos → candle-lighting of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next real erev window), `Is_Erev_Day`, `Activation_Logic`
 
+* **Motzi Tonight** (`binary_sensor.yidcal_motzi_tonight`)
+  **ON** from **Chatzos HaYom** until **one minute after havdalah** on Shabbos or the last day of Yom Tov — any day whose night the **Motzi** sensor turns on (so not Shabbos going into Yom Tov, and not Yom Tov going into Shabbos). The extra minute overlaps the Motzi sensor turning on, so an automation can hand over from one to the other.
+  *Attributes:* `Window_Start` / `Window_End` (chatzos → havdalah + 1 min of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next window), `Activation_Logic`
+
 * **Erev Tisha B’Av After Chatzos** (`binary_sensor.yidcal_erev_tisha_bav_after_chatzos`)
   **ON** when all of the following are true: today is **Erev Tisha B’Av** (the daytime of 8 Av), current time is **after Chatzos HaYom** (midday), and current time is **before shkia** (the moment the fast / תשעה באב begins). Always **OFF** when the erev-of-fast falls on **Shabbos** — a **nidcheh** year (9 Av on Shabbos, the fast deferred to Sunday) or when 8 Av itself is Shabbos — since there is no after-chatzos window on Shabbos.
   *Attributes:* `Window_Start` / `Window_End` (chatzos → shkia of the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next real window, skipping years whose erev is Shabbos), `Is_Erev_Tisha_Bav_Day`, `Erev_Falls_On_Shabbos`, `Activation_Logic`

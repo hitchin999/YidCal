@@ -47,6 +47,7 @@ from .eruv_tavshilin import EruvTavshilinSensor
 from .bein_hazmanim_sensor import BeinHazmonimSensor
 from .dst_sensor import DSTSensor
 from .erev_after_chatzos_sensor import ErevAfterChatzosSensor
+from .motzi_tonight_sensor import MotziTonightSensor
 from .erev_tisha_bav_after_chatzos_sensor import ErevTishaBavAfterChatzosSensor
 from .tisha_bav_night_sensor import TishaBavNightSensor
 from .behab_sensor import BehabSensor
@@ -1080,6 +1081,7 @@ async def async_setup_entry(
         EruvTavshilinSensor(hass, candle, havdalah),
         DSTSensor(hass),
         ErevAfterChatzosSensor(hass, candle),
+        MotziTonightSensor(hass, havdalah),
         ErevTishaBavAfterChatzosSensor(hass),
         TishaBavNightSensor(hass),
         BehabSensor(hass),
