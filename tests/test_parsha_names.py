@@ -1,11 +1,16 @@
-"""Run with PYTHONPATH=custom_components/yidcal python -m unittest discover -s tests."""
+"""Run with: python -m unittest discover -s tests
+(custom_components/yidcal is appended to sys.path below, after the standard
+library, because it holds calendar.py / select.py that would shadow it.)"""
 
 import re
+import sys
 import unittest
 
 from pyluach import parshios
 
-from parsha_names import parsha_english, parsha_hebrew_nikud
+sys.path.append("custom_components/yidcal")
+
+from parsha_names import parsha_english, parsha_hebrew_nikud  # noqa: E402
 
 
 class ParshaNameTests(unittest.TestCase):
