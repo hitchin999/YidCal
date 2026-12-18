@@ -802,6 +802,12 @@ async def _async_generate_luach(hass: HomeAssistant, call: ServiceCall) -> dict:
                 diaspora=diaspora, hebrew_year=eff_hebrew_year,
                 start=start_d, end=end_d,
             )
+            # Kiddush Levunah per month (molad, ג׳/ז׳ שלימים, sof zman) -
+            # the Sof Zman Kiddush Levunah sensor's values.
+            from .luach_json_kl import build_json_kiddush_levana
+            _payload["kiddush_levana"] = build_json_kiddush_levana(
+                start_d, end_d, tz=ZoneInfo(tzname),
+            )
             if include_weekly:
                 _wk_cards = _weekly_full_year_cards(
                     geo=geo, tz=ZoneInfo(tzname), diaspora=diaspora,

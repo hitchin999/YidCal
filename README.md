@@ -1193,6 +1193,21 @@ data:
 
 Every field defaults to your integration settings, so overrides are only needed when you want something different (a different year, another city, an Israel luach from a Diaspora setup, etc.).
 
+### Kiddush Levunah in the yearly luach JSON
+
+Every yearly luach JSON (including the automatic `luach_erev_rosh_hashanah*.json`) has a `kiddush_levana` list — one entry per Hebrew month, with the values the **Sof Zman Kiddush Levunah** sensor shows:
+
+```json
+{"hebrew_year": 5787, "hebrew_month": 10, "month_name": "טבת",
+ "rosh_chodesh": ["2026-12-10", "2026-12-11"],
+ "molad": "2026-12-09T11:11:13.333333-05:00",
+ "gimmel_shleimim": "2026-12-12T11:11:13.333333-05:00",
+ "zayin_shleimim": "2026-12-16T11:11:13.333333-05:00",
+ "sof_zman_kiddush_levana": "2026-12-23T22:12:15-05:00"}
+```
+
+Both ג׳ and ז׳ שלימים are given, so the file doesn't depend on the Kiddush Levunah start setting.
+
 ### Keeping several years of luach JSON *(optional)*
 
 YidCal always keeps one JSON for the current year. Turn on
