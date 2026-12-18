@@ -2184,6 +2184,7 @@ _MOTZEI_TARGETS = {
     "מוצאי סוכות ימים ראשונים":   (lambda d, dia: _month_day(d) == (7, 16 if dia else 15), True),
     "מוצאי סוכות":              (lambda d, dia: _month_day(d) == (7, 23 if dia else 22), True),
     "מוצאי חנוכה":              (lambda d, dia: _chanukah_day(d) == 8, False),
+    "מוצאי צום עשרה בטבת":      (lambda d, dia: _month_day(d) == (10, 10), False),
     "מוצאי שושן פורים":          (lambda d, dia: d.weekday() != 5
                                  and d == shushan_purim_observed(PHebrewDate.from_pydate(d).year), False),
     "מוצאי פסח ימים ראשונים":    (lambda d, dia: _month_day(d) == (1, 16 if dia else 15), True),

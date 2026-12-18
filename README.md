@@ -123,6 +123,7 @@ Entities are grouped into these Devices/Services for clarity in Home Assistant�
   * **שובבים** *(ON at Tzeis (Motzei Shabbos entering a Shovavim parsha week), OFF at Tzeis (Motzei Shabbos ending the last Shovavim week))*
   * **שובבים ת"ת** *(ON at Tzeis (Motzei Shabbos entering a Shovavim TaT parsha week), OFF at Tzeis (Motzei Shabbos ending the last week))*
   * **צום עשרה בטבת** *(ON at Alos, OFF at Tzeis)*
+  * **מוצאי צום עשרה בטבת** *(ON at Tzeis, OFF at Alos; none when עשרה בטבת is on Friday)*
   * **חמשה עשר בשבט** *(ON at Tzeis (prior), OFF at Tzeis)*
   * **פורים קטן** *(leap years only — 14 Adar I. ON at Tzeis (prior), OFF at Tzeis — OR when 14 Adar I is Friday: OFF at candle-lighting (entering Shabbos))*
   * **שושן פורים קטן** *(leap years only — 15 Adar I. ON at Tzeis (prior), OFF at Tzeis — OR when 15 Adar I is Shabbos: ON at candle-lighting (Friday), OFF at Tzeis (Motzei Shabbos). **Attribute only** — unlike פורים קטן, it never becomes the sensor state)*

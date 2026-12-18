@@ -135,6 +135,7 @@ SLUG_OVERRIDES: dict[str, str] = {
     "שובבים":               "shovavim",
     "שובבים ת\"ת":          "shovavim_tat",
     "צום עשרה בטבת":         "tzom_asura_beteves",
+    "מוצאי צום עשרה בטבת":    "motzei_tzom_asura_beteves",
     "חמשה עשר בשבט":        "tu_bishvat",
     "תענית אסתר":            "taanis_esther",
     "תענית אסתר מוקדם":        "taanis_esther_mukdam",
