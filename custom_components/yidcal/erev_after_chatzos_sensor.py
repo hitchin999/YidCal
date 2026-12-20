@@ -13,6 +13,8 @@ Attributes:
   Window_End          – ISO effective candle-lighting cutoff of it ("" when OFF)
   Next_Window_Start   – ISO chatzos of the current or next erev window
   Next_Window_End     – ISO effective candle-lighting cutoff of that window
+  Erev_After_Chatzos_Till_Midnight – True on an erev day from chatzos until
+                        midnight (stays on past candle-lighting, unlike the sensor)
   Activation_Logic    – human-readable description
 """
 
@@ -191,6 +193,10 @@ class ErevAfterChatzosSensor(YidCalSpecialDevice, BinarySensorEntity):
             # Current-or-next real erev window.
             "Next_Window_Start": chatzos.isoformat() if chatzos else "",
             "Next_Window_End": erev_end.isoformat() if erev_end else "",
+            # Erev day from chatzos until midnight (past candle-lighting).
+            "Erev_After_Chatzos_Till_Midnight": bool(
+                is_erev and self._chatzos_for(today) <= now_local
+            ),
             "Activation_Logic": (
                 "ON from chatzos hayom until candle-lighting (or early start) "
                 "on Erev Shabbos or Erev Yom Tov. OFF otherwise."
