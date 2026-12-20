@@ -27,10 +27,11 @@ still works — the sensors just record like they did before 0.7.8.
 """
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant
+import homeassistant.util.dt as dt_util
 
 from .device import YidCalDisplayDevice
 
@@ -78,6 +79,8 @@ class _FastCountdownBase(YidCalDisplayDevice, SensorEntity):
             "target": "",
             "Fast_Start": "",
             "Fast_End": "",
+            "Timer_Active": False,
+            "Fast_In_Progress": False,
         }
 
     async def async_added_to_hass(self) -> None:
@@ -99,15 +102,30 @@ class _FastCountdownBase(YidCalDisplayDevice, SensorEntity):
         target = (holiday.attributes.get(self._ts_key) or "") if holiday else ""
         a = holiday.attributes if holiday else {}
 
+        fast_start = a.get(ATTR_WINDOW_START) or ""
+        fast_end = a.get(ATTR_WINDOW_END) or ""
+        in_progress = False
+        if fast_start and fast_end:
+            try:
+                now = dt_util.now()
+                in_progress = (
+                    datetime.fromisoformat(fast_start) <= now < datetime.fromisoformat(fast_end)
+                )
+            except ValueError:
+                in_progress = False
+
         # Preserve the classic behavior: ticking HH:MM, "" when idle
         self._attr_native_value = text
         self._attr_extra_state_attributes = {
             "unit_of_measurement": "",
             "target": target,
-            # The fast this timer is about: its start and end (ISO), set
-            # whenever either timer is showing, blank otherwise.
-            "Fast_Start": a.get(ATTR_WINDOW_START) or "",
-            "Fast_End": a.get(ATTR_WINDOW_END) or "",
+            # The current fast, or the next one when none is on (ISO).
+            "Fast_Start": fast_start,
+            "Fast_End": fast_end,
+            # True while this sensor's countdown is showing (state not blank).
+            "Timer_Active": bool(text),
+            # True while the fast itself is on (Fast_Start ≤ now < Fast_End).
+            "Fast_In_Progress": in_progress,
         }
 
 

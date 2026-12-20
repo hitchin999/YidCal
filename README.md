@@ -905,7 +905,7 @@ deadlines) are left alone rather than doubled up.
 * **Fast Ends In** (`sensor.yidcal_fast_ends_in`)
   Countdown timer for when a fast ends.
 
-*Attributes (both sensors):* `target` (the exact time this timer counts to), `Fast_Start` / `Fast_End` (start and end of the current fast, or of the next one when no fast is on — never blank).
+*Attributes (both sensors):* `target` (the exact time this timer counts to), `Fast_Start` / `Fast_End` (start and end of the current fast, or of the next one when no fast is on — never blank), `Timer_Active` (`true` while this sensor's countdown is showing), `Fast_In_Progress` (`true` while the fast itself is on, `Fast_Start` → `Fast_End`).
 
 *(Both are under the **YidCal — Display** device.)*
 
