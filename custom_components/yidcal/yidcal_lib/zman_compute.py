@@ -955,6 +955,28 @@ def tzeis_for_date(
     ) + timedelta(minutes=havdalah_offset)
 
 
+def configured_fast_window(
+    *, geo: GeoLocation, tz: ZoneInfo, day: date_cls, tisha_bav: bool,
+    alos: str, tzeis: str, havdalah_offset: int,
+) -> tuple[datetime, datetime]:
+    """Fast Day Times for the observed date. Timers need the raw end for
+    their remaining seconds. Calendar and Fast_End round it up for display.
+    """
+    if tisha_bav:
+        start = fast_start_for_date(
+            geo=geo, tz=tz, base_date=day - timedelta(days=1), anchor=FAST_START_SHKIA,
+        )
+    else:
+        start = round_floor(alos_for_date(geo=geo, tz=tz, base_date=day, option=alos))
+    if tzeis == "havdalah":
+        end = sunset_for_date(geo=geo, tz=tz, base_date=day) + timedelta(minutes=havdalah_offset)
+    else:
+        end = tzeis_for_date(
+            geo=geo, tz=tz, base_date=day, option=tzeis, havdalah_offset=havdalah_offset,
+        )
+    return start, end
+
+
 def all_tzeis_for_date(
     *, geo: GeoLocation, tz: ZoneInfo, base_date: date_cls,
 ) -> dict[str, datetime]:

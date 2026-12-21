@@ -797,7 +797,7 @@ reaches the calendar without being copied.
 | Pick | Entity | What the events are |
 | ---- | ------ | ------------------- |
 | דעיט | `calendar.yidcal_date` | The Hebrew date, plus the Yom Tov when there is one. All-day. |
-| יום טוב | `calendar.yidcal_holiday` | One event per holiday attribute, spanning **exactly** the window it is active — from 9:35 until whenever — rather than an all-day block. |
+| יום טוב | `calendar.yidcal_holiday` | One event per holiday attribute, spanning its active window (fast events follow **Fast Day Times**) — from 9:35 until whenever — rather than an all-day block. |
 | דעי טייפ | `calendar.yidcal_day_type` | The Day Type label for each day. |
 | שבת מברכים | `calendar.yidcal_shabbos_mevorchim` | Shabbos Mevorchim, with the full **Molad** announcement in the event description. |
 | עמוד היומי | `calendar.yidcal_amud_hayomi` | The day's Amud. |
@@ -915,7 +915,7 @@ deadlines) are left alone rather than doubled up.
 * **Short fasts – end** and **Tisha B'Av – end**: any of the Tzeis opinions, or **Same as the havdalah time** (the default, as before).
 * Tisha B'Av always starts at shkia, and Yom Kippur is not affected.
 
-Only the timers follow these settings. The fast sensors, calendars and the printed luach keep their own times. If a chosen time is later than the fast sensor's own end, the timer keeps counting after the sensor turns off.
+The holiday calendar follows these settings for short fasts and Tisha B’Av, including early or postponed observances. The fast flags, other calendars and printed luach keep their own times. If a chosen time is later than the fast sensor's own end, the timer keeps counting after the sensor turns off.
 
 ### Friday Is Rosh Chodesh
 

@@ -155,7 +155,7 @@ LABELS = {
 
     # ---- Fast Day Times -----------------------------------------------
     "menu_fast_times": {"yi": "תענית צייטן", "he": "זמני תעניות", "en": "Fast Day Times"},
-    "note_fast_times": {"yi": "דאס טוישט נאר די טיימערס Fast Starts In און Fast Ends In. די תענית סענסארס, קאלענדערס און לוח בלייבן ווי זיי זענען. יום כיפור טוישט זיך נישט.", "he": "משנה רק את הטיימרים Fast Starts In ו-Fast Ends In. חיישני התעניות, הלוחות והלוח המודפס נשארים כפי שהם. יום כיפור אינו משתנה.", "en": "Changes only the Fast Starts In / Fast Ends In timers. The fast sensors, calendars and printed luach stay as they are. Yom Kippur is not affected."},
+    "note_fast_times": {"yi": "דאס טוישט די תענית טיימערס און דעם יום טוב קאלענדער. די תענית סענסארס, אנדערע קאלענדערס און לוח בלייבן ווי זיי זענען. יום כיפור טוישט זיך נישט.", "he": "משנה את זמני הטיימרים של התעניות ואת לוח החגים. חיישני התעניות, שאר הלוחות והלוח המודפס נשארים כפי שהם. יום כיפור אינו משתנה.", "en": "Changes the fast timers and holiday calendar. Fast flags, other calendars and the printed luach keep their own times. Yom Kippur is not affected."},
     "lbl_fast_minor_alos": {"yi": "תענית ציבור – ווען מען הייבט אן (עלות השחר)", "he": "תענית ציבור – תחילת הצום (עלות השחר)", "en": "Short fasts – start (Alos HaShachar)"},
     "lbl_fast_minor_tzeis": {"yi": "תענית ציבור – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תענית ציבור – סוף הצום (צאת הכוכבים)", "en": "Short fasts – end (Tzeis HaKochavim)"},
     "lbl_fast_tisha_bav_tzeis": {"yi": "תשעה באב – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תשעה באב – סוף הצום (צאת הכוכבים)", "en": "Tisha B'Av – end (Tzeis HaKochavim)"},

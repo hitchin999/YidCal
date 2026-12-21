@@ -38,7 +38,7 @@ CONF_KIDDUSH_LEVANA_START = "kiddush_levana_start"
 CONF_YOM_KIPPUR_KATAN_SCOPE = "yom_kippur_katan_scope"
 DEFAULT_YOM_KIPPUR_KATAN_SCOPE = "elul"
 
-# ============ Fast Day Times (countdown timers only) ============
+# ============ Fast Day Times (countdown timers and holiday calendar) ============
 #: "havdalah" = sunset + the General page's havdalah offset (the old,
 #: and default, end). Any other value is a tzeis_options key.
 FAST_TZEIS_HAVDALAH = "havdalah"

@@ -919,7 +919,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         CONF_SLICHOS_LABEL_ROLLOVER: slichos_label_rollover,
         CONF_KIDDUSH_LEVANA_START: kiddush_levana_start,
         CONF_YOM_KIPPUR_KATAN_SCOPE: yom_kippur_katan_scope,
-        # Fast Day Times (countdown timers only)
+        # Fast Day Times (countdown timers and holiday calendar)
         CONF_FAST_MINOR_ALOS: opts.get(
             CONF_FAST_MINOR_ALOS, initial.get(CONF_FAST_MINOR_ALOS, DEFAULT_FAST_MINOR_ALOS)),
         CONF_FAST_MINOR_TZEIS: opts.get(
