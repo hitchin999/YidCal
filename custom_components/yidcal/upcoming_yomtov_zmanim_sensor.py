@@ -45,7 +45,7 @@ from .device import YidCalZmanDevice
 from .zman_sensors import get_geo, _no_melacha_block
 from .yidcal_lib.zman_compute import (
     compute_zmanim_for_date,
-    DEFAULT_TALLIS_TEFILIN_OFFSET,
+    alos_tallis_options,
 )
 from .yidcal_lib.zman_erev_motzi import compute_erev_motzi
 
@@ -82,7 +82,7 @@ class UpcomingYomTovZmanimSensor(YidCalZmanDevice, RestoreEntity, SensorEntity):
         self._tz = ZoneInfo(cfg.get("tzname", hass.config.time_zone))
         self._havdalah = int(cfg.get("havdalah_offset", havdalah_offset))
         self._candle = int(cfg.get("candlelighting_offset", 15))
-        self._tallis = int(cfg.get("tallis_tefilin_offset", DEFAULT_TALLIS_TEFILIN_OFFSET))
+        self._alos_tallis = alos_tallis_options(cfg)
         self._diaspora = bool(cfg.get("diaspora", True))
         self._geo: GeoLocation | None = None
 
@@ -229,8 +229,8 @@ class UpcomingYomTovZmanimSensor(YidCalZmanDevice, RestoreEntity, SensorEntity):
                 geo=self._geo,
                 tz=self._tz,
                 base_date=day_date,
-                tallis_offset=self._tallis,
                 havdalah_offset=self._havdalah,
+                **self._alos_tallis,
             )
             # Prefix each zman with the day header so attribute keys stay
             # unique even when a zman recurs on Day 2.

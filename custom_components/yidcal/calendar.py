@@ -916,6 +916,8 @@ class ZmanCalendar(YidCalCalendar):
     _live_lookahead = _DENSE_LOOKAHEAD
 
     def __init__(self, hass: HomeAssistant, key: str) -> None:
+        from .yidcal_lib.zman_compute import alos_tallis_options
+
         hebrew, english = ZMAN_CALENDAR_BY_KEY[key]
         super().__init__(
             hass, f"zman_{key}", f"YidCal {english}", "mdi:clock-outline"
@@ -924,7 +926,7 @@ class ZmanCalendar(YidCalCalendar):
         self._hebrew = hebrew
         self._english = english
         cfg = (hass.data.get(DOMAIN, {}) or {}).get("config", {}) or {}
-        self._tallis = int(cfg.get("tallis_tefilin_offset", 22))
+        self._alos_tallis = alos_tallis_options(cfg)
         if key == "chometz":
             # Once a year, so the default week-long cache would leave
             # this entity empty for eleven months. Widening is cheap:
@@ -953,8 +955,8 @@ class ZmanCalendar(YidCalCalendar):
                     geo=self._geo,
                     tz=self._tz,
                     base_date=day,
-                    tallis_offset=self._tallis,
                     havdalah_offset=self._havdalah,
+                    **self._alos_tallis,
                 )
             except Exception:  # noqa: BLE001
                 _LOGGER.debug(

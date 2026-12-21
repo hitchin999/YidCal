@@ -494,9 +494,10 @@ lets you pick a different opinion, in three families:
 | **Degrees** | The sun a given number of degrees below the horizon. 16.1° is the classic equivalent of 72 minutes at the Jerusalem equinox; 19.8° corresponds to 120. | 16.1°, 18°, 19°, 19.8°, 26° |
 | **Degrees below the visible horizon** | The same, but measured from the **visible** horizon instead of the geometric one — the depression is added to the standard sunrise zenith (90.8333°, the 50′ of refraction and solar radius that define sunrise) rather than to 90°. Some shul zmanim displays define their "sun altitude −16.1°" this way; it lands roughly five minutes earlier than the plain 16.1° at mid-latitude. Pick this one if you are matching a display that does. | 16.1° |
 
-> **This dropdown cannot shift your luach.** It changes the **Alos sensor** only — and
-> Talis & Tefilin, if that is set to follow it. Every other MGA zman (סוף זמן ק"ש,
-> תפילה, מנחה גדולה/קטנה, פלג) stays anchored to sunrise minus 72 regardless.
+> The daily sensors, zmanim calendars, Upcoming Shabbos and Yom Tov, and Zmanim Lookup
+> use your selected Alos opinion. Talis & Tefilin uses its own base or follows Alos,
+> then adds your configured offset. Other MGA zmanim stay anchored to 72 minutes
+> before sunrise. The printed luach and Fast Day Times have separate calculations.
 
 **Every opinion is always available as an attribute** on `sensor.yidcal_alos`, whichever
 one you select: `Alos_60_Minutes`, `Alos_72_Minutes`, `Alos_90_Minutes`, `Alos_96_Minutes`,
@@ -761,7 +762,7 @@ They describe the same night the state does, so they follow the same Alos rollov
 
     All dates must be within **±100 years** of today. Out-of-range dates or invalid input raise a validation error.
 
-  * **Offsets:** Candle-lighting offset, havdalah offset, and the Talis & Tefilin offset are read from your existing integration configuration — even when a `location` override is supplied. These are personal-minhag preferences, not location-dependent, so a lookup at a different location uses your local sun/sunset calculations but keeps your own offsets.
+  * **Settings:** The Alos opinion, Talis & Tefilin base and offset, and candle-lighting and havdalah offsets are read from your existing integration configuration — even when a `location` override is supplied. These are personal-minhag preferences, not location-dependent, so a lookup at a different location uses your local sun/sunset calculations but keeps your own settings.
 
   * **Use cases:** plan a multi-day Yom Tov at a glance, check zmanim for a simcha months away, verify a historical date, or build an automation that looks up a rolling future date. The sensor starts empty — call the service once to populate it.
 
@@ -1017,7 +1018,7 @@ After adding the integration via UI, go to **Settings → Devices & Services →
 | `?ליינט מען משנה תורה הושענא רבה ביינאכט`                  | `false`     | Include **משנה תורה** in the Krias HaTorah sensor for **הושענא רבה ביינאכט** if your minhag is to lein it (not just say it privately). |
 | `צולייגען די זמנים Lookup & service call sensors`         | `false`     | Create `sensor.yidcal_zmanim_lookup` and the `yidcal.check_zmanim` service. The service accepts **up to 10 dates** in a single call (primary + 9 optional), so you can look up a full week or a Yom Tov plus surrounding Shabbosos at once. Off by default. See the **Zmanim Lookup** section above. |
 | `עקטיוועט די קאלענדערס`                                    | `false`     | Master switch for the **Calendars** page. When on, creates the **YidCal — Calendars** device holding every calendar you tick; when off, no calendar entities and no device are created. See **[Calendar entities](#calendar-entities)**. |
-| `לויט וועלכע שיטה זאל גערעכנט ווערן עלות השחר`             | `72 מינוט פאר נץ` | Which opinion `sensor.yidcal_alos` follows — fixed minutes, zmanis minutes, or degrees below the horizon. Affects the Alos sensor only. See **[Alos HaShachar opinions](#alos-hashachar-opinions)**. |
+| `לויט וועלכע שיטה זאל גערעכנט ווערן עלות השחר`             | `72 מינוט פאר נץ` | Which opinion `sensor.yidcal_alos` follows — fixed minutes, zmanis minutes, or degrees below the horizon. See **[Alos HaShachar opinions](#alos-hashachar-opinions)**. |
 | `צולייגען עקסטערע עלות סענסארס`                            | *(none)*    | Give any additional Alos opinion its own sensor, e.g. `sensor.yidcal_alos_16_1_degrees`. |
 | `פון וועלכן עלות זאל גערעכנט ווערן טלית ותפילין`           | `פאלג דעם הויפט עלות` | Which Alos the Talis & Tefilin offset counts from. Defaults to following the primary Alos setting; pick a specific opinion to pin it independently. |
 | `צולייגען די לוח PDF סערוויס`                             | `true`      | Create the `yidcal.generate_luach` service, which writes a printable luach **(PDF)** under `/config/www/yidcal-data/`. **On by default** — uncheck it here if you don't need it. See the **[Generate Luach (PDF)](#generate-luach-pdf-beta)** section below. *(beta)* |
