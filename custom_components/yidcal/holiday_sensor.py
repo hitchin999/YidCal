@@ -239,7 +239,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         "חנוכה",
         "זאת חנוכה",
         "צום עשרה בטבת",
-        "מוצאי צום עשרה בטבת",
         "חמשה עשר בשבט",
         "פורים קטן",
         "תענית אסתר",
@@ -990,7 +989,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
             "מוצאי פסח",
             "מוצאי שבועות",
             "מוצאי סוכות",
-            "מוצאי צום עשרה בטבת",
             "מוצאי צום שבעה עשר בתמוז",
             "מוצאי תשעה באב",
         ]):
@@ -1000,7 +998,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
                 "מוצאי פסח",
                 "מוצאי שבועות",
                 "מוצאי סוכות",
-                "מוצאי צום עשרה בטבת",
                 "מוצאי צום שבעה עשר בתמוז",
                 "מוצאי תשעה באב",
             ]
