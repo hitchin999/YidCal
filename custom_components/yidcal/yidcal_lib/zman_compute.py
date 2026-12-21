@@ -44,7 +44,7 @@ from zoneinfo import ZoneInfo
 from zmanim.zmanim_calendar import ZmanimCalendar
 from zmanim.util.geo_location import GeoLocation
 
-from .alos_options import DEFAULT_ALOS_OPTION, get_option, resolve_tallis_base
+from .alos_options import DEFAULT_ALOS_OPTION, FOLLOW_PRIMARY, get_option, resolve_tallis_base
 from .tzeis_options import DEFAULT_TZEIS_OPTION, get_tzeis_option
 from .grossman_calculator import GrossmanCalculator
 
@@ -166,6 +166,15 @@ class ZmanEntry:
     # Defaults to None so existing `ZmanEntry(label, dt)` construction
     # stays valid; compute_zmanim_for_date always populates it.
     dt_raw_local: datetime | None = None
+
+
+def alos_tallis_options(cfg: dict) -> dict:
+    """Shared display options for daily, upcoming, calendar and lookup zmanim."""
+    return {
+        "alos_option": cfg.get("alos_method", DEFAULT_ALOS_OPTION),
+        "tallis_base": cfg.get("tallis_tefilin_base", FOLLOW_PRIMARY),
+        "tallis_offset": int(cfg.get("tallis_tefilin_offset", DEFAULT_TALLIS_TEFILIN_OFFSET)),
+    }
 
 
 def compute_zmanim_for_date(

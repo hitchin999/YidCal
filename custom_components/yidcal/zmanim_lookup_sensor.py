@@ -31,7 +31,7 @@ from .zman_sensors import get_geo
 from .yidcal_lib.zman_compute import (
     compute_zmanim_for_date,
     compute_chametz_zmanim,
-    DEFAULT_TALLIS_TEFILIN_OFFSET,
+    alos_tallis_options,
 )
 from .yidcal_lib.zman_day_label import compute_day_label
 from .yidcal_lib.zman_erev_motzi import compute_erev_motzi
@@ -78,7 +78,7 @@ class ZmanimLookupSensor(YidCalZmanDevice, SensorEntity):
         self._tz = ZoneInfo(cfg.get("tzname", hass.config.time_zone))
         self._havdalah = int(cfg.get("havdalah_offset", havdalah_offset))
         self._candle = int(cfg.get("candlelighting_offset", 15))
-        self._tallis = int(cfg.get("tallis_tefilin_offset", DEFAULT_TALLIS_TEFILIN_OFFSET))
+        self._alos_tallis = alos_tallis_options(cfg)
         self._diaspora = bool(cfg.get("diaspora", True))
         self._metzora_display = cfg.get("parsha_metzora_display", "metzora")
         self._geo: GeoLocation | None = None
@@ -208,8 +208,8 @@ class ZmanimLookupSensor(YidCalZmanDevice, SensorEntity):
             geo=eff_geo,
             tz=eff_tz,
             base_date=target,
-            tallis_offset=self._tallis,
             havdalah_offset=self._havdalah,
+            **self._alos_tallis,
         )
         fmt = self._get_time_format()
         erev_motzi = self._compute_erev_motzi_attrs(target, geo=eff_geo, tz=eff_tz)
