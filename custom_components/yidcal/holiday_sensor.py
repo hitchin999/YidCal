@@ -265,7 +265,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         "מוצאי שבועות",
         "אסרו חג שבועות",
         "צום שבעה עשר בתמוז",
-        "מוצאי צום שבעה עשר בתמוז",
         "ערב תשעה באב",
         "תשעה באב",
         "מוצאי תשעה באב",
@@ -989,7 +988,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
             "מוצאי פסח",
             "מוצאי שבועות",
             "מוצאי סוכות",
-            "מוצאי צום שבעה עשר בתמוז",
             "מוצאי תשעה באב",
         ]):
             motzei_list = [
@@ -998,7 +996,6 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
                 "מוצאי פסח",
                 "מוצאי שבועות",
                 "מוצאי סוכות",
-                "מוצאי צום שבעה עשר בתמוז",
                 "מוצאי תשעה באב",
             ]
             picked = next(n for n in motzei_list if attrs.get(n))
