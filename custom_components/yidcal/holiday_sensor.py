@@ -428,7 +428,8 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Read once - changing it reloads the entry.
         self._ykk_scope = cfg.get("yom_kippur_katan_scope", "elul")
         # Fast Day Times page: what the fast countdown timers count to.
-        # The calendar follows the timers. Fast flags keep alos 72 /
+        # The Holiday calendar follows only with fast_times_scope
+        # "timers_calendar". The fast flags always keep alos 72 /
         # havdalah. "havdalah" = sunset + havdalah offset.
         self._fast_minor_alos = cfg.get("fast_minor_alos", "fixed_72")
         self._fast_minor_tzeis = cfg.get("fast_minor_tzeis", "havdalah")

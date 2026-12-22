@@ -49,6 +49,8 @@ from .config_flow import (
     DEFAULT_FAST_MINOR_TZEIS,
     CONF_FAST_TISHA_BAV_TZEIS,
     DEFAULT_FAST_TISHA_BAV_TZEIS,
+    CONF_FAST_TIMES_SCOPE,
+    DEFAULT_FAST_TIMES_SCOPE,
     CONF_UPCOMING_LOOKAHEAD_DAYS,
     DEFAULT_UPCOMING_LOOKAHEAD_DAYS,
     CONF_IS_IN_ISRAEL,
@@ -919,13 +921,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         CONF_SLICHOS_LABEL_ROLLOVER: slichos_label_rollover,
         CONF_KIDDUSH_LEVANA_START: kiddush_levana_start,
         CONF_YOM_KIPPUR_KATAN_SCOPE: yom_kippur_katan_scope,
-        # Fast Day Times (countdown timers and holiday calendar)
+        # Fast Day Times (countdown timers, optionally the holiday calendar)
         CONF_FAST_MINOR_ALOS: opts.get(
             CONF_FAST_MINOR_ALOS, initial.get(CONF_FAST_MINOR_ALOS, DEFAULT_FAST_MINOR_ALOS)),
         CONF_FAST_MINOR_TZEIS: opts.get(
             CONF_FAST_MINOR_TZEIS, initial.get(CONF_FAST_MINOR_TZEIS, DEFAULT_FAST_MINOR_TZEIS)),
         CONF_FAST_TISHA_BAV_TZEIS: opts.get(
             CONF_FAST_TISHA_BAV_TZEIS, initial.get(CONF_FAST_TISHA_BAV_TZEIS, DEFAULT_FAST_TISHA_BAV_TZEIS)),
+        CONF_FAST_TIMES_SCOPE: opts.get(
+            CONF_FAST_TIMES_SCOPE, initial.get(CONF_FAST_TIMES_SCOPE, DEFAULT_FAST_TIMES_SCOPE)),
         CONF_TIME_FORMAT: time_format,
         # Early Entry (NEW)
         CONF_ENABLE_EARLY_SHABBOS: enable_early_shabbos,

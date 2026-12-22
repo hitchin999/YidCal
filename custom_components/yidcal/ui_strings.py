@@ -155,12 +155,14 @@ LABELS = {
 
     # ---- Fast Day Times -----------------------------------------------
     "menu_fast_times": {"yi": "תענית צייטן", "he": "זמני תעניות", "en": "Fast Day Times"},
-    "note_fast_times": {"yi": "דאס טוישט די תענית טיימערס און דעם יום טוב קאלענדער. די תענית סענסארס, אנדערע קאלענדערס און לוח בלייבן ווי זיי זענען. יום כיפור טוישט זיך נישט.", "he": "משנה את זמני הטיימרים של התעניות ואת לוח החגים. חיישני התעניות, שאר הלוחות והלוח המודפס נשארים כפי שהם. יום כיפור אינו משתנה.", "en": "Changes the fast timers and holiday calendar. Fast flags, other calendars and the printed luach keep their own times. Yom Kippur is not affected."},
+    "note_fast_times": {"yi": "די צייטן זענען פאר די תענית טיימערס. אונטן קען מען אויסקלויבן אז דער יום טוב קאלענדער זאל זיי אויך נאכגיין. די תענית סענסארס, אנדערע קאלענדערס און לוח בלייבן ווי זיי זענען. יום כיפור טוישט זיך נישט.", "he": "הזמנים הם עבור טיימרי התענית. למטה אפשר לבחור שגם יומן החגים יעקוב אחריהם. חיישני התעניות, שאר היומנים והלוח המודפס נשארים כפי שהם. יום כיפור אינו משתנה.", "en": "These times are for the Fast Starts In / Fast Ends In timers. Below you can have the Holiday calendar follow them too. The fast sensors, other calendars and printed luach stay as they are. Yom Kippur is not affected."},
     "lbl_fast_minor_alos": {"yi": "תענית ציבור – ווען מען הייבט אן (עלות השחר)", "he": "תענית ציבור – תחילת הצום (עלות השחר)", "en": "Short fasts – start (Alos HaShachar)"},
     "lbl_fast_minor_tzeis": {"yi": "תענית ציבור – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תענית ציבור – סוף הצום (צאת הכוכבים)", "en": "Short fasts – end (Tzeis HaKochavim)"},
     "lbl_fast_tisha_bav_tzeis": {"yi": "תשעה באב – ווען מען פאסט אויס (צאת הכוכבים)", "he": "תשעה באב – סוף הצום (צאת הכוכבים)", "en": "Tisha B'Av – end (Tzeis HaKochavim)"},
     "dsc_fast_minor_alos": {"yi": "צום גדליה, עשרה בטבת, תענית אסתר און שבעה עשר בתמוז.", "he": "צום גדליה, עשרה בטבת, תענית אסתר ושבעה עשר בתמוז.", "en": "Tzom Gedalya, Asara B'Teves, Ta'anis Esther and Shiva Asar B'Tamuz."},
     "dsc_fast_tisha_bav_tzeis": {"yi": "תשעה באב הייבט זיך אלעמאל אן ביי שקיעה.", "he": "תשעה באב מתחיל תמיד בשקיעה.", "en": "Tisha B'Av always starts at shkia."},
+    "lbl_fast_times_scope": {"yi": "וואס זאל נאכגיין די צייטן", "he": "מה יעקוב אחרי הזמנים האלה", "en": "What follows these times"},
+    "dsc_fast_times_scope": {"yi": "די תענית סענסארס (אן/אויס) בלייבן אלעמאל ביי די הבדלה מינוטן פון די אלגעמיינע סעטינגס, סיי וואס מען קלויבט אויס. אויטאמאציעס וואס גייען לויט זיי טוישן זיך נישט.", "he": "חיישני התעניות (פועל/כבוי) נשארים תמיד לפי דקות ההבדלה שבהגדרות הכלליות, בכל בחירה. אוטומציות שמבוססות עליהם אינן משתנות.", "en": "Either way, the fast on/off sensors always stay on the havdalah offset from the General settings. Automations that use them do not change."},
     "sel_fast_tzeis_havdalah": {"yi": "ווי דער הבדלה צייט (אלגעמיינע סעטינגס)", "he": "כמו זמן ההבדלה (הגדרות כלליות)", "en": "Same as the havdalah time (General settings)"},
     "err_select_db_required": {"yi": "אויב איר סעלעקט א יארצייט־סענסאר, דארפט איר אויסוועלן כאטש איין דאטאבעיס", "he": "אם הופעל חיישן יומי או שבועי – יש לבחור לפחות מאגר אחד", "en": "If you enable a Yahrtzeit sensor, you must select at least one database."},
 }
@@ -249,6 +251,10 @@ SELECTORS: dict[str, list[tuple[str, dict[str, str]]]] = {
     "kiddush_levana_start": [
         ("gimmel", {"yi": "ג' שלימים", "he": "ג' שלימים", "en": "3 (Gimmel) Shleimim"}),
         ("zayin",  {"yi": "ז' שלימים", "he": "ז' שלימים", "en": "7 (Zayin) Shleimim"}),
+    ],
+    "fast_times_scope": [
+        ("timers", {"yi": "נאר די טיימערס", "he": "רק הטיימרים", "en": "Timers only"}),
+        ("timers_calendar", {"yi": "די טיימערס און דער יום טוב קאלענדער", "he": "הטיימרים ויומן החגים", "en": "Timers + Holiday calendar"}),
     ],
     "yom_kippur_katan_scope": [
         ("elul", {"yi": "נאר ערב ראש חודש אלול", "he": "רק ערב ראש חודש אלול", "en": "Only Erev Rosh Chodesh Elul"}),
@@ -369,8 +375,8 @@ STEPS: dict[str, dict] = {
                                          "early_shabbos_apply_rule", "early_shabbos_sunset_after"],
                               "descs": []},
     "options.fast_times": {"kind": "form", "title": "fast_times", "note": "fast_times",
-                           "fields": ["fast_minor_alos", "fast_minor_tzeis", "fast_tisha_bav_tzeis"],
-                           "descs": ["fast_minor_alos", "fast_tisha_bav_tzeis"]},
+                           "fields": ["fast_minor_alos", "fast_minor_tzeis", "fast_tisha_bav_tzeis", "fast_times_scope"],
+                           "descs": ["fast_minor_alos", "fast_tisha_bav_tzeis", "fast_times_scope"]},
     "options.early_yomtov": {"kind": "form", "title": "early_yomtov",
                              "fields": ["enable_early_yomtov", "early_yomtov_mode",
                                         "early_yomtov_plag_method", "early_yomtov_fixed_time",

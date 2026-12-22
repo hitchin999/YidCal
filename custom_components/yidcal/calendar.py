@@ -433,8 +433,9 @@ class DateCalendar(YidCalCalendar):
 # ─────────────────────────── Holiday calendar ───────────────────────────
 
 class HolidayCalendar(YidCalCalendar):
-    """One timed event per holiday attribute. Fast Day Times overrides the
-    flag boundaries for short fasts and Tisha B'Av.
+    """One timed event per holiday attribute, spanning exactly its run. With
+    the Fast Day Times option "timers + Holiday calendar", short fasts and
+    Tisha B'Av use the chosen fast times instead.
 
     The runs come from ``flag_windows``, computed from the same flag specs
     (``halacha_events.FLAG_SPECS``) ``sensor.yidcal_holiday`` decides each
@@ -457,15 +458,17 @@ class HolidayCalendar(YidCalCalendar):
 
         # the flags sensor.yidcal_holiday publishes in this mode
         flags = [name for name, value in factory()._empty_attrs_for_mode().items() if value is False]
+        cfg = self.hass.data[DOMAIN].get("config", {})
+        follow = cfg.get("fast_times_scope", "timers") == "timers_calendar"
         # Filter on the configured boundaries, even when the requested range
         # misses the original flag entirely. Mirror sensors keep their own runs.
         runs = await async_get_cache(self.hass, factory).async_runs_between(
-            [flag for flag in flags if flag not in FAST_FLAGS], start, end,
+            [f for f in flags if not (follow and f in FAST_FLAGS)], start, end,
         )
-        cfg = self.hass.data[DOMAIN].get("config", {})
-        runs.update(await self.hass.async_add_executor_job(
-            fast_events, flags, start, end, self._geo, self._tz, self._diaspora, cfg,
-        ))
+        if follow:
+            runs.update(await self.hass.async_add_executor_job(
+                fast_events, flags, start, end, self._geo, self._tz, self._diaspora, cfg,
+            ))
 
         events: list[CalendarEvent] = []
         for flag in flags:

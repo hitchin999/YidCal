@@ -217,11 +217,13 @@
         "data": {
           "fast_minor_alos": "{lbl_fast_minor_alos}",
           "fast_minor_tzeis": "{lbl_fast_minor_tzeis}",
-          "fast_tisha_bav_tzeis": "{lbl_fast_tisha_bav_tzeis}"
+          "fast_tisha_bav_tzeis": "{lbl_fast_tisha_bav_tzeis}",
+          "fast_times_scope": "{lbl_fast_times_scope}"
         },
         "data_description": {
           "fast_minor_alos": "{dsc_fast_minor_alos}",
-          "fast_tisha_bav_tzeis": "{dsc_fast_tisha_bav_tzeis}"
+          "fast_tisha_bav_tzeis": "{dsc_fast_tisha_bav_tzeis}",
+          "fast_times_scope": "{dsc_fast_times_scope}"
         }
       }
     }

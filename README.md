@@ -800,7 +800,7 @@ reaches the calendar without being copied.
 | Pick | Entity | What the events are |
 | ---- | ------ | ------------------- |
 | דעיט | `calendar.yidcal_date` | The Hebrew date, plus the Yom Tov when there is one. All-day. |
-| יום טוב | `calendar.yidcal_holiday` | One event per holiday attribute, spanning its active window (fast events follow **Fast Day Times**) — from 9:35 until whenever — rather than an all-day block. |
+| יום טוב | `calendar.yidcal_holiday` | One event per holiday attribute, spanning **exactly** the window it is active (fast events can follow **[Fast Day Times](#fast-countdown-sensors)** instead) — from 9:35 until whenever — rather than an all-day block. |
 | דעי טייפ | `calendar.yidcal_day_type` | The Day Type label for each day. |
 | שבת מברכים | `calendar.yidcal_shabbos_mevorchim` | Shabbos Mevorchim, with the full **Molad** announcement in the event description. |
 | עמוד היומי | `calendar.yidcal_amud_hayomi` | The day's Amud. |
@@ -917,8 +917,9 @@ deadlines) are left alone rather than doubled up.
 * **Short fasts – start**: any of the Alos opinions. Default 72 minutes before sunrise, as before.
 * **Short fasts – end** and **Tisha B'Av – end**: any of the Tzeis opinions, or **Same as the havdalah time** (the default, as before).
 * Tisha B'Av always starts at shkia, and Yom Kippur is not affected.
+* **What follows these times**: **Timers only** (the default, as before), or **Timers + Holiday calendar**, where the fast events on `calendar.yidcal_holiday` use the same start and end as the timers (short fasts and Tisha B'Av, including early or postponed ones).
 
-The holiday calendar follows these settings for short fasts and Tisha B’Av, including early or postponed observances. The fast flags, other calendars and printed luach keep their own times. If a chosen time is later than the fast sensor's own end, the timer keeps counting after the sensor turns off.
+Either way, the fast on/off sensors stay on alos 72 and the **havdalah offset from the General settings**, so automations on them don't change. The other calendars and the printed luach keep their own times too. If a chosen time is later than the fast sensor's own end, the timer keeps counting after the sensor turns off.
 
 ### Friday Is Rosh Chodesh
 

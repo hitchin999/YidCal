@@ -38,7 +38,7 @@ CONF_KIDDUSH_LEVANA_START = "kiddush_levana_start"
 CONF_YOM_KIPPUR_KATAN_SCOPE = "yom_kippur_katan_scope"
 DEFAULT_YOM_KIPPUR_KATAN_SCOPE = "elul"
 
-# ============ Fast Day Times (countdown timers and holiday calendar) ============
+# ============ Fast Day Times (countdown timers, optionally the holiday calendar) ============
 #: "havdalah" = sunset + the General page's havdalah offset (the old,
 #: and default, end). Any other value is a tzeis_options key.
 FAST_TZEIS_HAVDALAH = "havdalah"
@@ -48,6 +48,10 @@ CONF_FAST_MINOR_TZEIS = "fast_minor_tzeis"
 DEFAULT_FAST_MINOR_TZEIS = FAST_TZEIS_HAVDALAH
 CONF_FAST_TISHA_BAV_TZEIS = "fast_tisha_bav_tzeis"
 DEFAULT_FAST_TISHA_BAV_TZEIS = FAST_TZEIS_HAVDALAH
+#: What follows the times above: "timers", or "timers_calendar" to move the
+#: Holiday calendar's fast events too. The fast flags never follow them.
+CONF_FAST_TIMES_SCOPE = "fast_times_scope"
+DEFAULT_FAST_TIMES_SCOPE = "timers"
 DEFAULT_KIDDUSH_LEVANA_START = "zayin"
 CONF_UPCOMING_LOOKAHEAD_DAYS = "upcoming_lookahead_days"
 DEFAULT_UPCOMING_LOOKAHEAD_DAYS = 2
@@ -492,6 +496,10 @@ def _fast_times_schema(lang, get):
             CONF_FAST_TISHA_BAV_TZEIS,
             default=get(CONF_FAST_TISHA_BAV_TZEIS, DEFAULT_FAST_TISHA_BAV_TZEIS),
         ): selector({"select": {"options": tzeis_options}}),
+        vol.Optional(
+            CONF_FAST_TIMES_SCOPE,
+            default=get(CONF_FAST_TIMES_SCOPE, DEFAULT_FAST_TIMES_SCOPE),
+        ): selector({"select": {"options": S.sel("fast_times_scope", lang)}}),
     })
 
 
