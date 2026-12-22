@@ -477,7 +477,9 @@ a timed block rather than an all-day one.
 
 > **Astronomical algorithm:** YidCal computes sunrise, sunset, and all derived zmanim using Rabbi Yissocher Dov Grossmann's algorithm from קונטרס קו לקו (the booklet documenting the computational basis of his "Zmanim Grossman" software). This matches the printed Kiryas Joel luach at minute precision across the full year for sunrise, sunset, candle lighting, and motzei. The algorithm is mathematically equivalent to the standard NOAA/Meeus algorithm but with two intentional simplifications that make it closely track the published Chassidic luachs in use across the United States, Europe, and Israel.
 >
-> **Community location snapping:** YidCal includes a curated database of known communities (Kiryas Joel, Monsey, Williamsburg, Boro Park, Flatbush, Lakewood, and many others) with coordinates aligned to the published luach for that community. If your configured Home Assistant location is within about 5 km of one of these communities, zmanim are computed from that community's luach-aligned centroid so they match the printed local luach. If you are **not** near a listed community, the same algorithm is applied directly to your own Home Assistant latitude, longitude, and timezone (with no snapping). Because neighboring communities each have their own centroid, two nearby communities (e.g. Williamsburg vs. Boro Park) can correctly show slightly different times from each other.
+> **Community location snapping:** YidCal includes a curated database of known communities (Kiryas Joel, Monsey, Williamsburg, Boro Park, Flatbush, Lakewood, and many others) with coordinates aligned to the published luach for that community. If your configured Home Assistant location is within about 5 km of one of these communities, zmanim are computed from that community's luach-aligned centroid so they match the printed local luach. If you are **not** near a listed community, the same algorithm is applied to your own town (see **Location Resolution**). Because neighboring communities each have their own centroid, two nearby communities (e.g. Williamsburg vs. Boro Park) can correctly show slightly different times from each other.
+>
+> Moving your Home Assistant pin **within the same community** therefore doesn't change anything in YidCal — that's on purpose. Kiryas Joel covers a wider area than 5 km (including Monroe, Harriman, Central Valley, Woodbury, Chester, Washingtonville and Blooming Grove). If you move to a **different** community, reload YidCal or restart Home Assistant so it picks up the new location. To see which place is in use, check `City`, `Latitude` and `Longitude` on `sensor.yidcal_zman_erev`.
 
 ### Alos HaShachar opinions
 
@@ -981,11 +983,15 @@ Existing installs keep exactly what they were already showing — nothing change
 
 ## Location Resolution
 
-To ensure you calculate sunrise/sunset on the correct center of your municipality for the Zmanim Sensors (and fix boroughs like Brooklyn in NYC):
+YidCal has no location setting of its own. It uses your Home Assistant home location, read when YidCal loads:
 
-1. **Reverse lookup** your HA’s latitude/longitude via Nominatim (OSM) to pull the OSM “city” or—if in New York City—the `city_district` (Brooklyn, Queens, etc.).
-2. **Forward geocode** only `"City, State"` (no ZIP, no bias) via Nominatim’s `geocode(exactly_one=True)` to snap to the official polygon centroid.
-3. Use **TimezoneFinder** to resolve your timezone from the final lat/lon.
+1. **Built-in community list** first, with no internet needed. If you are in or near a listed community (see **Community location snapping** above), YidCal uses that community's luach-aligned point.
+2. **Online lookup** only if nothing in the list matches: YidCal finds your town through Nominatim (OSM) and uses the town's center. A rural spot outside any town keeps your exact coordinates.
+3. **If the lookup fails** (e.g. no internet at startup), YidCal uses your exact Home Assistant coordinates, leaves `City` blank, and tries again at the next reload or restart.
+
+The time zone is the listed community's own, or your Home Assistant time zone when nothing in the list matches.
+
+The result is saved, so the lookup runs again only when your Home Assistant coordinates change.
 
 ---
 
