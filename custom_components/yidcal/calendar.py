@@ -433,11 +433,12 @@ class DateCalendar(YidCalCalendar):
 # ─────────────────────────── Holiday calendar ───────────────────────────
 
 class HolidayCalendar(YidCalCalendar):
-    """One timed event per holiday attribute, spanning exactly its run.
+    """One timed event per holiday attribute. Fast Day Times overrides the
+    flag boundaries for short fasts and Tisha B'Av.
 
     The runs come from ``flag_windows``, computed from the same flag specs
     (``halacha_events.FLAG_SPECS``) ``sensor.yidcal_holiday`` decides each
-    flag from, so every event starts and ends on the flag's own edges. A flag
+    flag from, with the fast exception above. A flag
     on for several days (Chanukah, Rosh Chodesh) is one event for the whole
     run, and a run crossing the edge of the requested range is still reported
     whole.
@@ -449,13 +450,22 @@ class HolidayCalendar(YidCalCalendar):
     async def _async_build(self, start, end):
         from .flag_windows import async_get_cache
         from .holiday_sensor import HolidaySensor
+        from .yidcal_lib.fast_calendar import FAST_FLAGS, fast_events
 
         def factory():
             return HolidaySensor(self.hass, self._candle, self._havdalah)
 
         # the flags sensor.yidcal_holiday publishes in this mode
         flags = [name for name, value in factory()._empty_attrs_for_mode().items() if value is False]
-        runs = await async_get_cache(self.hass, factory).async_runs_between(flags, start, end)
+        # Filter on the configured boundaries, even when the requested range
+        # misses the original flag entirely. Mirror sensors keep their own runs.
+        runs = await async_get_cache(self.hass, factory).async_runs_between(
+            [flag for flag in flags if flag not in FAST_FLAGS], start, end,
+        )
+        cfg = self.hass.data[DOMAIN].get("config", {})
+        runs.update(await self.hass.async_add_executor_job(
+            fast_events, flags, start, end, self._geo, self._tz, self._diaspora, cfg,
+        ))
 
         events: list[CalendarEvent] = []
         for flag in flags:

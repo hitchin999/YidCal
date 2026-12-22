@@ -26,6 +26,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from .zman_sensors import get_geo
 from .yidcal_lib import halacha_events as he
+from .yidcal_lib.fast_calendar import MINOR_FAST_FLAGS as _MINOR_FAST_FLAGS
 
 # Shared zmanim primitives (cached; single source of truth) — replace the
 # local _round_half_up / _round_ceil / _compute_chatzos_hayom copies this
@@ -37,14 +38,9 @@ from .yidcal_lib.zman_compute import (
     sunset_for_date,
     dawn_for_date,
     alos_for_date,
-    tzeis_for_date,
+    configured_fast_window,
     chatzos_hayom_for_date,
 )
-
-#: Short fasts, by their flag names (he.FLAG_SPECS decides the dates,
-#: including the nidche ones).
-_MINOR_FAST_FLAGS = ("צום גדליה", "תענית אסתר", "צום עשרה בטבת", "צום שבעה עשר בתמוז")
-
 
 def _compute_chatzos_hayom(geo: GeoLocation, base_date: datetime.date, tz: ZoneInfo) -> datetime.datetime:
     """Chatzos Hayom (halachic midday), half-up rounded.
@@ -432,7 +428,7 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         # Read once - changing it reloads the entry.
         self._ykk_scope = cfg.get("yom_kippur_katan_scope", "elul")
         # Fast Day Times page: what the fast countdown timers count to.
-        # Only the timers - the fast flags themselves keep alos 72 /
+        # The calendar follows the timers. Fast flags keep alos 72 /
         # havdalah. "havdalah" = sunset + havdalah offset.
         self._fast_minor_alos = cfg.get("fast_minor_alos", "fixed_72")
         self._fast_minor_tzeis = cfg.get("fast_minor_tzeis", "havdalah")
@@ -488,14 +484,11 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         """Values visible in the HA UI select; filtered by mode."""
         return self._possible_states_for_mode() + [""]
 
-    def _fast_end(self, tz: ZoneInfo, day: datetime.date, option: str) -> datetime.datetime:
-        """RAW end of a fast on ``day`` per a Fast Day Times tzeis choice."""
-        if option == "havdalah":
-            return sunset_for_date(geo=self._geo, tz=tz, base_date=day) + timedelta(
-                minutes=self._havdalah_offset
-            )
-        return tzeis_for_date(
-            geo=self._geo, tz=tz, base_date=day, option=option,
+    def _configured_fast(self, tz, day, *, tisha_bav):
+        return configured_fast_window(
+            geo=self._geo, tz=tz, day=day, tisha_bav=tisha_bav,
+            alos=self._fast_minor_alos,
+            tzeis=self._fast_tb_tzeis if tisha_bav else self._fast_minor_tzeis,
             havdalah_offset=self._havdalah_offset,
         )
 
@@ -508,16 +501,9 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
         """
         for day in (now.date(), now.date() + timedelta(days=1)):
             if any(he.FLAG_SPECS[n][0](day, self._diaspora) for n in _MINOR_FAST_FLAGS):
-                start = _round_floor(alos_for_date(
-                    geo=self._geo, tz=tz, base_date=day, option=self._fast_minor_alos))
-                end = self._fast_end(tz, day, self._fast_minor_tzeis)
-            elif he.FLAG_SPECS["תשעה באב"][0](day, self._diaspora):
-                start = _round_floor(sunset_for_date(
-                    geo=self._geo, tz=tz, base_date=day - timedelta(days=1)))
-                end = self._fast_end(tz, day, self._fast_tb_tzeis)
-            else:
-                continue
-            return start, end
+                return self._configured_fast(tz, day, tisha_bav=False)
+            if he.FLAG_SPECS["תשעה באב"][0](day, self._diaspora):
+                return self._configured_fast(tz, day, tisha_bav=True)
         return None
 
     def _next_fast_window(self, tz: ZoneInfo, now: datetime.datetime):
@@ -531,17 +517,11 @@ class HolidaySensor(YidCalDevice, RestoreEntity, SensorEntity):
             for i in range(0, 400):
                 day = now.date() + timedelta(days=i)
                 if any(he.FLAG_SPECS[n][0](day, self._diaspora) for n in _MINOR_FAST_FLAGS):
-                    win = (
-                        _round_floor(alos_for_date(
-                            geo=self._geo, tz=tz, base_date=day, option=self._fast_minor_alos)),
-                        _round_ceil(self._fast_end(tz, day, self._fast_minor_tzeis)),
-                    )
+                    start, end = self._configured_fast(tz, day, tisha_bav=False)
+                    win = start, _round_ceil(end)
                 elif he.FLAG_SPECS["תשעה באב"][0](day, self._diaspora):
-                    win = (
-                        _round_floor(sunset_for_date(
-                            geo=self._geo, tz=tz, base_date=day - timedelta(days=1))),
-                        _round_ceil(self._fast_end(tz, day, self._fast_tb_tzeis)),
-                    )
+                    start, end = self._configured_fast(tz, day, tisha_bav=True)
+                    win = start, _round_ceil(end)
                 elif he.FLAG_SPECS["יום הכיפורים"][0](day, self._diaspora):
                     win = (
                         _round_half_up(
