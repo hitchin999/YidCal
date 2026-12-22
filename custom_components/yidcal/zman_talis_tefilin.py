@@ -12,14 +12,15 @@ from .zmanim_coordinator import get_zmanim_coordinator
 from .yidcal_lib.alos_options import (
     DEFAULT_ALOS_OPTION,
     FOLLOW_PRIMARY,
+    MISHEYAKIR_BY_KEY,
     get_option,
     resolve_tallis_base,
 )
-from .yidcal_lib.zman_compute import alos_for_date
+from .yidcal_lib.zman_compute import alos_for_date, misheyakir_for_date
 from . import DEFAULT_TALLIS_TEFILIN_OFFSET
 
 # Two engine labels: the Alos this is measured from, and the
-# Talis & Tefilin target (Alos + configured offset).
+# Talis & Tefilin target (Alos + configured offset, or a degree opinion).
 _LABEL = "זמן טלית ותפילין"
 _ALOS_LABEL = "עלות השחר"
 
@@ -70,12 +71,13 @@ class ZmanTalisTefilinSensor(YidCalZmanDevice, SensorEntity):
         self._primary_key = get_option(
             cfg.get("alos_method", DEFAULT_ALOS_OPTION)
         ).key
+        tallis_base = cfg.get("tallis_tefilin_base", FOLLOW_PRIMARY)
         self._base = get_option(
-            resolve_tallis_base(
-                cfg.get("tallis_tefilin_base", FOLLOW_PRIMARY),
-                self._primary_key,
-            )
+            resolve_tallis_base(tallis_base, self._primary_key)
         )
+        # Set when the target is the sun's own position (10.2°) rather
+        # than an Alos plus minutes.
+        self._misheyakir = MISHEYAKIR_BY_KEY.get(tallis_base)
 
     @property
     def available(self) -> bool:
@@ -161,15 +163,24 @@ class ZmanTalisTefilinSensor(YidCalZmanDevice, SensorEntity):
             if e_yest is not None else ""
         )
 
+        # A degree opinion has no minutes added, unless the sun never gets
+        # that low today and the target fell back to Alos + offset.
+        source, offset = self._base, self._offset
+        if self._misheyakir is not None and misheyakir_for_date(
+            geo=win.geo, tz=win.tz, base_date=today,
+            option=self._misheyakir.key,
+        ) is not None:
+            source, offset = self._misheyakir, 0
+
         # Exact original attribute set and order.
         self._attr_extra_state_attributes = {
             "Alos_With_Seconds": alos_iso_today,
             "Tallis_With_Seconds": target_iso_today,
             "Tallis_Simple": human_today,
-            "Offset_Minutes": self._offset,
+            "Offset_Minutes": offset,
             "Tomorrows_Simple": human_tom,
             "Yesterdays_Simple": human_yest,
-            # Which Alos the Offset_Minutes above is counted from.
-            "Offset_From": self._base.english,
-            "Offset_From_Key": self._base.key,
+            # What the Offset_Minutes above is counted from.
+            "Offset_From": source.english,
+            "Offset_From_Key": source.key,
         }

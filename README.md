@@ -498,7 +498,7 @@ lets you pick a different opinion, in three families:
 
 > The daily sensors, zmanim calendars, Upcoming Shabbos and Yom Tov, and Zmanim Lookup
 > use your selected Alos opinion. Talis & Tefilin uses its own base or follows Alos,
-> then adds your configured offset. Other MGA zmanim stay anchored to 72 minutes
+> then adds your configured offset (or goes by 10.2° with no offset). Other MGA zmanim stay anchored to 72 minutes
 > before sunrise. The printed luach and Fast Day Times have separate calculations.
 
 **Every opinion is always available as an attribute** on `sensor.yidcal_alos`, whichever
@@ -536,6 +536,13 @@ attributes as the main sensor.
 defaults to **פאלג דעם הויפט עלות** — follow whatever the primary Alos is set to, so
 changing the opinion above carries the Talis time with it. Pick any specific opinion
 instead to pin it independently of the primary.
+
+**Talis & Tefilin by degrees.** The same dropdown also offers
+**10.2° אונטערן האריזאנט**: the moment the sun is 10.2° below the horizon. The minutes
+field does not apply to it. The interval from Alos to 10.2° changes over the year (from
+16.1° it is about 31 to 47 minutes at New York), so a fixed number of minutes can only
+match it part of the year. On a date the sun never gets that low (high latitudes in
+summer), Talis & Tefilin falls back to the primary Alos plus the configured minutes.
 
 > ⚠️ Unticking an extra Alos sensor later does **not** auto-delete the entity. Remove it
 > manually via **Settings → Entities**.
@@ -635,7 +642,7 @@ They describe the same night the state does, so they follow the same Alos rollov
 
 ### Zmanim device sensors
 
-* **Zman Talis & Tefilin** (`sensor.yidcal_zman_tallis_tefilin`) – Misheyakir: Alos HaShachar + configured offset
+* **Zman Talis & Tefilin** (`sensor.yidcal_zman_tallis_tefilin`) – Misheyakir: Alos HaShachar + configured offset, or the sun 10.2° below the horizon
 * **Sof Zman Krias Shma (MGA)** (`sensor.yidcal_sof_zman_krias_shma_mga`) – end-of-Shema, Magen Avraham
 * **Sof Zman Krias Shma (GRA)** (`sensor.yidcal_sof_zman_krias_shma_gra`) – end-of-Shema, Vilna Ga’on
 * **Sof Zman Tefilah (MGA)** (`sensor.yidcal_sof_zman_tefilah_mga`) – end-of-prayer, Magen Avraham
@@ -1026,7 +1033,7 @@ After adding the integration via UI, go to **Settings → Devices & Services →
 | `עקטיוועט די קאלענדערס`                                    | `false`     | Master switch for the **Calendars** page. When on, creates the **YidCal — Calendars** device holding every calendar you tick; when off, no calendar entities and no device are created. See **[Calendar entities](#calendar-entities)**. |
 | `לויט וועלכע שיטה זאל גערעכנט ווערן עלות השחר`             | `72 מינוט פאר נץ` | Which opinion `sensor.yidcal_alos` follows — fixed minutes, zmanis minutes, or degrees below the horizon. See **[Alos HaShachar opinions](#alos-hashachar-opinions)**. |
 | `צולייגען עקסטערע עלות סענסארס`                            | *(none)*    | Give any additional Alos opinion its own sensor, e.g. `sensor.yidcal_alos_16_1_degrees`. |
-| `פון וועלכן עלות זאל גערעכנט ווערן טלית ותפילין`           | `פאלג דעם הויפט עלות` | Which Alos the Talis & Tefilin offset counts from. Defaults to following the primary Alos setting; pick a specific opinion to pin it independently. |
+| `פון וועלכן עלות זאל גערעכנט ווערן טלית ותפילין`           | `פאלג דעם הויפט עלות` | Which Alos the Talis & Tefilin offset counts from. Defaults to following the primary Alos setting; pick a specific opinion to pin it independently, or **10.2°** to go by the sun with no minutes added. |
 | `צולייגען די לוח PDF סערוויס`                             | `true`      | Create the `yidcal.generate_luach` service, which writes a printable luach **(PDF)** under `/config/www/yidcal-data/`. **On by default** — uncheck it here if you don't need it. See the **[Generate Luach (PDF)](#generate-luach-pdf-beta)** section below. *(beta)* |
 
 > ⚠️ **Important:** If you previously enabled separate holiday binary sensors and later disable them in Options, those entities will **not** auto-delete. Remove them manually via **Settings → Entities**, or delete and re-add the integration with the option turned off.
