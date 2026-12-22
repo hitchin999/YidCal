@@ -44,7 +44,13 @@ from zoneinfo import ZoneInfo
 from zmanim.zmanim_calendar import ZmanimCalendar
 from zmanim.util.geo_location import GeoLocation
 
-from .alos_options import DEFAULT_ALOS_OPTION, FOLLOW_PRIMARY, get_option, resolve_tallis_base
+from .alos_options import (
+    DEFAULT_ALOS_OPTION,
+    FOLLOW_PRIMARY,
+    MISHEYAKIR_BY_KEY,
+    get_option,
+    resolve_tallis_base,
+)
 from .tzeis_options import DEFAULT_TZEIS_OPTION, get_tzeis_option
 from .grossman_calculator import GrossmanCalculator
 
@@ -190,7 +196,8 @@ def compute_zmanim_for_date(
     """Return all daily zmanim for `base_date` in chronological order.
 
     `havdalah_offset` is the user's Tzies offset in minutes (sunset + N).
-    `tallis_offset` is minutes after Alos for Talis & Tefilin.
+    `tallis_offset` is minutes after Alos for Talis & Tefilin. It is not
+    used when `tallis_base` is one of ``MISHEYAKIR_OPTIONS``.
 
     `alos_option` picks which Alos opinion the עלות השחר row SHOWS (see
     ``alos_options``); `tallis_base` picks which one the Talis & Tefilin
@@ -218,13 +225,15 @@ def compute_zmanim_for_date(
     # Both collapse to `dawn` on the default option, so an install that
     # never opens the new dropdown produces byte-identical output.
     alos = alos_for_date(geo=geo, tz=tz, base_date=base_date, option=alos_option)
-    talis_anchor = alos_for_date(
-        geo=geo, tz=tz, base_date=base_date,
-        option=resolve_tallis_base(tallis_base, alos_option),
+    # Talis & Tefilin = its Alos + user offset, or the sun's own position
+    talis = misheyakir_for_date(
+        geo=geo, tz=tz, base_date=base_date, option=tallis_base,
     )
-
-    # Talis & Tefilin = its Alos + user offset
-    talis = talis_anchor + timedelta(minutes=tallis_offset)
+    if talis is None:
+        talis = alos_for_date(
+            geo=geo, tz=tz, base_date=base_date,
+            option=resolve_tallis_base(tallis_base, alos_option),
+        ) + timedelta(minutes=tallis_offset)
 
     # Chatzos HaYom: Grossmann's true solar transit (mean noon + EoT),
     # NOT the sunrise/sunset midpoint — matches the printed luach. (Cached.)
@@ -829,6 +838,30 @@ def alos_for_date(
     if utc is None:
         return sunrise - timedelta(minutes=_ALOS_OFFSET_MIN)
     return utc.astimezone(tz)
+
+
+def misheyakir_for_date(
+    *,
+    geo: GeoLocation,
+    tz: ZoneInfo,
+    base_date: date_cls,
+    option: str | None,
+) -> datetime | None:
+    """RAW (unrounded) Talis & Tefilin for a degree opinion, aware in ``tz``.
+
+    ``None`` when ``option`` is not one of ``MISHEYAKIR_OPTIONS``, or when
+    the sun never gets that low on this date (high latitude in summer).
+    Callers then use Alos plus the configured offset.
+    """
+    opt = MISHEYAKIR_BY_KEY.get(option or "")
+    if opt is None:
+        return None
+    lat, lon, elev = _geo_cache_key(geo)
+    tzname = getattr(tz, "key", None) or str(tz)
+    utc = _alos_degrees_utc(
+        lat, lon, elev, tzname, base_date.toordinal(), opt.degrees
+    )
+    return utc.astimezone(tz) if utc is not None else None
 
 
 def all_alos_for_date(

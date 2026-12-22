@@ -92,6 +92,28 @@ ALOS_OPTIONS: list[AlosOption] = [
 ALOS_BY_KEY: dict[str, AlosOption] = {opt.key: opt for opt in ALOS_OPTIONS}
 
 
+@dataclass(frozen=True)
+class MisheyakirOption:
+    key: str        # option value stored in the config entry
+    degrees: float  # sun this far below the geometric horizon
+    hebrew: str     # label for the yi/he config-flow selector
+    english: str    # label for the en config-flow selector
+
+
+#: Talis & Tefilin opinions defined by the sun's own position instead of
+#: by minutes after an Alos. Offered only as a Talis & Tefilin base, never
+#: as an Alos. The interval from Alos to 10.2° is not constant (about 31
+#: to 47 minutes over the year at New York), so no offset can stand in
+#: for it. The configured offset does not apply to these.
+MISHEYAKIR_OPTIONS: list[MisheyakirOption] = [
+    MisheyakirOption("misheyakir_10_2", 10.2, "10.2° אונטערן האריזאנט (אן מינוטן)", "10.2 degrees below the horizon (no minutes added)"),
+]
+
+MISHEYAKIR_BY_KEY: dict[str, MisheyakirOption] = {
+    opt.key: opt for opt in MISHEYAKIR_OPTIONS
+}
+
+
 def get_option(key: str | None) -> AlosOption:
     """The option for ``key``, falling back to the default.
 
@@ -103,7 +125,12 @@ def get_option(key: str | None) -> AlosOption:
 
 
 def resolve_tallis_base(tallis_base: str | None, primary: str | None) -> str:
-    """Which Alos opinion the Talis & Tefilin offset counts from."""
+    """Which Alos opinion the Talis & Tefilin offset counts from.
+
+    A ``MISHEYAKIR_OPTIONS`` key is not an Alos, so it resolves to the
+    primary one: that is what Talis & Tefilin falls back to on a date the
+    sun never gets that low.
+    """
     if not tallis_base or tallis_base == FOLLOW_PRIMARY:
         return primary or DEFAULT_ALOS_OPTION
     return tallis_base if tallis_base in ALOS_BY_KEY else (

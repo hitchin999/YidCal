@@ -13,6 +13,7 @@ from .yidcal_lib.alos_options import (
     ALOS_OPTIONS,
     DEFAULT_ALOS_OPTION,
     FOLLOW_PRIMARY,
+    MISHEYAKIR_OPTIONS,
 )
 from .yidcal_lib.tzeis_options import TZEIS_OPTIONS
 from . import ui_strings as S
@@ -464,6 +465,10 @@ def _zmanim_schema(lang, get):
             default=get(CONF_TALLIS_TEFILIN_BASE, DEFAULT_TALLIS_TEFILIN_BASE),
         ): selector({"select": {"options": (
             [{"value": FOLLOW_PRIMARY, "label": S.alos_follow_primary(lang)}]
+            + [
+                {"value": opt.key, "label": S.alos_label(opt, lang)}
+                for opt in MISHEYAKIR_OPTIONS
+            ]
             + alos_options
         )}}),
     })
