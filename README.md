@@ -233,6 +233,7 @@ a timed block rather than an all-day one.
   Turns on after **Havdalah**, and stays **ON until Alos**.
   *Attribute:* `יקנה"ז` *(added on this Motzi binary sensor — not on the Zman Motzi sensor).*
   *Window attributes:* `Window_Start` / `Window_End` (the window we're in; blank when OFF), `Next_Window_Start` / `Next_Window_End` (the current or next window)
+  *Boolean attributes (real `true`/`false`):* `Motzi_Till_2_AM` (havdalah → 2:00 AM), `Motzi_Till_Chatzos` (havdalah → Chatzos HaLaila, the same time as `sensor.yidcal_chatzos_haleila`). Both turn on together with the sensor and turn off earlier in the night, while the sensor stays on until Alos.
 
   **Motzi holiday sensors (attribute-derived) — Shabbos overlap rule:**
   If a holiday’s “motzi moment” is swallowed by Shabbos (example: the holiday ends **Friday night after sunset**), then its **Motzi-holiday sensor is skipped entirely** (you just continue with regular Shabbos → Motzi Shabbos).

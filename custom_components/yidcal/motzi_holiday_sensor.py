@@ -30,6 +30,7 @@ from .yidcal_lib.zman_compute import (
     round_half_up,
     sunset_for_date,
     dawn_for_date,
+    chatzos_halayla_for_night,
 )
 
 
@@ -455,6 +456,21 @@ class MotziSensor(YidCalDevice, RestoreEntity, BinarySensorEntity):
             "Is_Motzi_Shabbos": is_motzi_shabbos_attr,
             "Is_Motzi_Yom_Tov": is_motzi_yom_tov_attr,
         })
+
+        # Same start as the sensor, but ending earlier in the night than Alos.
+        till_2_am = till_chatzos = False
+        if self._state and holiday_date:
+            two_am = datetime.datetime.combine(
+                holiday_date + timedelta(days=1), time(hour=2), tzinfo=self._tz
+            )
+            chatzos = chatzos_halayla_for_night(
+                geo=self._geo, tz=self._tz, base_date=holiday_date
+            )
+            till_2_am = now < two_am
+            till_chatzos = now < chatzos
+        attrs["Motzi_Till_2_AM"] = till_2_am
+        attrs["Motzi_Till_Chatzos"] = till_chatzos
+
         # Keep cached window until it ends; only replace if it finished,
         # or if a newly found candidate starts earlier (handles manual clock rewinds).
         if self._next_start_cached and self._next_end_cached and now < self._next_end_cached:
